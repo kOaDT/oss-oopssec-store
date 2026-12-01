@@ -35,17 +35,42 @@ npm install
 echo "Generating Prisma Client..."
 npm run db:generate
 
-if [ -f prisma/dev.db ]; then
-  echo "Removing existing database file..."
-  rm prisma/dev.db
-  echo "Existing database file removed"
+RESET_DB=false
+for arg in "$@"; do
+  [ "$arg" = "--reset" ] && RESET_DB=true
+done
+
+if [ -f prisma/dev.db ] && [ "$RESET_DB" = false ]; then
+  echo ""
+  echo "WARNING: an existing database was found at prisma/dev.db."
+  echo "Resetting it erases your captured flags, revealed hints, orders and users."
+  if [ -t 0 ]; then
+    read -r -p "Reset the database? A backup is kept in prisma/. [y/N] " answer
+    case "$answer" in
+      [yY] | [yY][eE][sS]) RESET_DB=true ;;
+    esac
+  else
+    echo "Non-interactive shell: keeping it. Run 'npm run setup -- --reset' to start over."
+  fi
 fi
 
-echo "Pushing database schema..."
-npm run db:push
+if [ -f prisma/dev.db ] && [ "$RESET_DB" = false ]; then
+  echo "Keeping the existing database and upgrading it in place..."
+  npm run db:upgrade
+else
+  if [ -f prisma/dev.db ]; then
+    BACKUP="prisma/dev-backup-$(date +%Y%m%d-%H%M%S).db"
+    mv prisma/dev.db "$BACKUP"
+    rm -f prisma/dev.db-journal
+    echo "Existing database backed up to $BACKUP"
+  fi
 
-echo "Seeding database..."
-npm run db:seed
+  echo "Pushing database schema..."
+  npm run db:push
+
+  echo "Seeding database..."
+  npm run db:seed
+fi
 
 echo "Building project..."
 npm run build

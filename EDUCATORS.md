@@ -220,7 +220,7 @@ This rules out shared instances for competitive CTF events too — the first sol
 
 ```bash
 # Node.js setup
-npm run setup   # Re-seeds the database from scratch
+npm run setup -- --reset   # Backs up the database, then re-seeds it from scratch
 
 # Docker setup
 docker compose down -v && docker compose up -d   # Wipes all data and restarts fresh
