@@ -247,7 +247,7 @@ npm run db:upgrade             # local clone
 docker compose up -d --build   # Docker: the entrypoint upgrades on start
 ```
 
-Your orders, captured flags, users and uploads are left untouched. The app refuses to start against a database that is a schema behind, and names the command to run. To wipe everything instead and start fresh, use `npm run docker:reset` (Docker) or `npm run setup` (npm).
+Your orders, captured flags, users and uploads are left untouched. The app refuses to start against a database that is a schema behind, and names the command to run. To wipe everything instead and start fresh, use `npm run docker:reset` (Docker) or `npm run setup -- --reset` (npm, keeps a backup in `prisma/`). Running `npm run setup` again on an existing install asks before resetting and upgrades the database in place otherwise.
 
 ## Hall of fame
 
