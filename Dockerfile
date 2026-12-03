@@ -18,7 +18,7 @@ RUN CYPRESS_INSTALL_BINARY=0 npm ci && npm cache clean --force
 # The published image builds from a Git context, which BuildKit never filters
 # through .dockerignore: these exclusions decide what ships.
 COPY --exclude=docs --exclude=tests --exclude=cypress --exclude=.cursor \
-  --exclude=.husky --exclude=packages/create-oss-store . .
+  --exclude=.claude --exclude=.husky --exclude=packages/create-oss-store . .
 # The app imports the curriculum to title discussion threads the way the
 # walkthroughs do. Keep it free of imports: nothing else under docs/ ships, so
 # a dependency it grows would break the Docker build and only the Docker build.

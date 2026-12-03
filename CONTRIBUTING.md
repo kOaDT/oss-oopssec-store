@@ -12,6 +12,8 @@ OSS -- OopsSec Store is open source. Contributions happen through pull requests.
 4. Open a pull request describing what you changed and why
 5. Wait for a review -- maintainers will get to it when they can
 
+If you use Claude Code, ask the `oopssec-store-code-reviewer` agent (`.claude/agents/reviewer.md`) to review your branch before opening the pull request: it checks the project conventions and that intentional vulnerabilities stay exploitable.
+
 Be respectful in reviews, whether you're contributing or reviewing.
 
 ---

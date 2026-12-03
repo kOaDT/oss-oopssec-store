@@ -109,6 +109,8 @@ jobs:
             // --- Body --------------------------------------------------------
             const contributing = `${repoUrl}/blob/main/CONTRIBUTING.md`;
             const conduct = `${repoUrl}/blob/main/CODE_OF_CONDUCT.md`;
+            const reviewerTip =
+              'If you use Claude Code, ask the `oopssec-store-code-reviewer` agent to review your branch before your next push: it checks the project conventions and that intentional vulnerabilities stay exploitable.';
             const paragraphs = [];
 
             if (isHallOfFame) {
@@ -132,6 +134,7 @@ jobs:
               );
               if (isFirstContribution) {
                 paragraphs.push(
+                  reviewerTip,
                   `The [contributing guide](${contributing}#adding-a-challenge) has the long version, and here is the [code of conduct](${conduct}). A maintainer will pick this up shortly.`
                 );
               }
@@ -139,6 +142,7 @@ jobs:
               paragraphs.push(
                 `Welcome @${author}, and thanks for your first PR here!`,
                 `Code Quality and the exploitation suite are running now. You can follow them in the [Checks tab](${repoUrl}/pull/${prNumber}/checks). If one goes red and the message isn't obvious, ask in this thread rather than force-pushing blind.`,
+                reviewerTip,
                 `[Contributing guide](${contributing}) · [Code of conduct](${conduct}). A maintainer will pick this up shortly.`
               );
             }

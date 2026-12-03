@@ -60,4 +60,5 @@ logs/*
 
 # other
 docs/update-deps.sh
-.claude/
+.claude/*
+!.claude/agents/
