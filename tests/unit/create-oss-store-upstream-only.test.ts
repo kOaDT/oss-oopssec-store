@@ -15,7 +15,11 @@ let clone: string;
 
 beforeEach(() => {
   clone = mkdtempSync(path.join(os.tmpdir(), "create-oss-store-clone-"));
-  for (const file of [".github/workflows/test.yml", "app/page.tsx"]) {
+  for (const file of [
+    ".github/workflows/test.yml",
+    ".claude/agents/reviewer.md",
+    "app/page.tsx",
+  ]) {
     mkdirSync(path.dirname(path.join(clone, file)), { recursive: true });
     writeFileSync(path.join(clone, file), "");
   }
@@ -44,6 +48,11 @@ describe("create-oss-store removeUpstreamOnly", () => {
   it("removes the GitHub workflows from the cloned lab", () => {
     removeUpstreamOnly(clone);
     expect(existsSync(path.join(clone, ".github"))).toBe(false);
+  });
+
+  it("removes the review agent from the cloned lab", () => {
+    removeUpstreamOnly(clone);
+    expect(existsSync(path.join(clone, ".claude"))).toBe(false);
   });
 
   it("keeps the lab itself", () => {
