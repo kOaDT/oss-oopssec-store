@@ -7,7 +7,7 @@ import { CANARY_SLUGS } from "./sql-injection-canary";
 const SCHEMA_PATH = path.join(process.cwd(), "prisma", "schema.prisma");
 
 const INIT_COMMANDS = [
-  "  npm run setup                 (local clone)",
+  "  npm run setup -- --reset      (local clone)",
   "  docker compose up -d --build  (Docker, the entrypoint initializes on first start)",
 ];
 
