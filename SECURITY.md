@@ -47,7 +47,7 @@ Report these privately. In short: anything whose blast radius extends beyond the
 
 - Escaping the intended blast radius: container escape, code execution on the host outside the documented challenge scope, writes outside the project or container filesystem, or an exploit reaching hosts other than the player's own machine.
 - Unsafe defaults that expose the lab without the operator asking: binding to `0.0.0.0` by default, a default that makes the instance reachable from the LAN, or unsolicited outbound traffic carrying local data.
-- A containment failure of the quarantined artifacts — for instance a payload landing in an auto-loaded AI-tooling path (`.cursor/rules/**`, `.claude/skills/**`, `.github/copilot-instructions.md`, root `CLAUDE.md`), `react-toastfy` appearing as a real dependency of the root `package.json`, being executed by a setup script, or being published to a registry.
+- A containment failure of the quarantined artifacts — for instance a payload landing in an auto-loaded AI-tooling path (`.cursor/rules/**`, `.claude/skills/**`, `.claude/agents/**`, `.github/copilot-instructions.md`, root `CLAUDE.md`), `react-toastfy` appearing as a real dependency of the root `package.json`, being executed by a setup script, or being published to a registry.
 
 **Project integrity**
 
