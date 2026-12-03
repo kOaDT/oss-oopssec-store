@@ -12,4 +12,4 @@ pnpm-lock.yaml
 docs/
 packages/react-toastfy/
 lab/
-
+.plan/
