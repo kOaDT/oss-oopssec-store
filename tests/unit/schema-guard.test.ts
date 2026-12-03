@@ -64,7 +64,7 @@ describe("assertDatabaseIsCurrent", () => {
     serves([]);
 
     await expect(assertDatabaseIsCurrent()).rejects.toThrow(
-      /not initialized[\s\S]*npm run setup/
+      /not initialized[\s\S]*npm run setup -- --reset/
     );
   });
 
@@ -92,7 +92,7 @@ describe("assertDatabaseIsCurrent", () => {
     serves(upToDate(), { seeded: false });
 
     await expect(assertDatabaseIsCurrent()).rejects.toThrow(
-      /not initialized[\s\S]*project_init[\s\S]*npm run setup/
+      /not initialized[\s\S]*project_init[\s\S]*npm run setup -- --reset/
     );
   });
 

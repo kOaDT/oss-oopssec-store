@@ -2,6 +2,17 @@
 
 set -e
 
+RESET_DB=false
+for arg in "$@"; do
+  case "$arg" in
+    --reset) RESET_DB=true ;;
+    *)
+      echo "Unknown option: $arg (the only option is --reset)" >&2
+      exit 1
+      ;;
+  esac
+done
+
 echo ""
 echo "   ____  ____ ____     ____                  ____            ____  _                  "
 echo "  / __ \/ __// __/    / __ \ ___   ___  ___ / __/ ___  ____ / __/ / /_ ___   ____ ___ "
@@ -11,6 +22,20 @@ echo "                                /_/                                       
 echo ""
 
 echo "Starting project setup..."
+
+if [ -f prisma/dev.db ] && [ "$RESET_DB" = false ]; then
+  echo ""
+  echo "WARNING: an existing database was found at prisma/dev.db."
+  echo "Resetting it erases your captured flags, revealed hints, orders and users."
+  if [ -t 0 ]; then
+    read -r -p "Reset the database? A backup is kept in prisma/. [y/N] " answer
+    case "$answer" in
+      [yY] | [yY][eE][sS]) RESET_DB=true ;;
+    esac
+  else
+    echo "Non-interactive shell: keeping it. Run 'npm run setup -- --reset' to start over."
+  fi
+fi
 
 if [ ! -f .env ]; then
   echo "Creating .env file..."
@@ -35,25 +60,6 @@ npm install
 echo "Generating Prisma Client..."
 npm run db:generate
 
-RESET_DB=false
-for arg in "$@"; do
-  [ "$arg" = "--reset" ] && RESET_DB=true
-done
-
-if [ -f prisma/dev.db ] && [ "$RESET_DB" = false ]; then
-  echo ""
-  echo "WARNING: an existing database was found at prisma/dev.db."
-  echo "Resetting it erases your captured flags, revealed hints, orders and users."
-  if [ -t 0 ]; then
-    read -r -p "Reset the database? A backup is kept in prisma/. [y/N] " answer
-    case "$answer" in
-      [yY] | [yY][eE][sS]) RESET_DB=true ;;
-    esac
-  else
-    echo "Non-interactive shell: keeping it. Run 'npm run setup -- --reset' to start over."
-  fi
-fi
-
 if [ -f prisma/dev.db ] && [ "$RESET_DB" = false ]; then
   echo "Keeping the existing database and upgrading it in place..."
   npm run db:upgrade
@@ -61,7 +67,9 @@ else
   if [ -f prisma/dev.db ]; then
     BACKUP="prisma/dev-backup-$(date +%Y%m%d-%H%M%S).db"
     mv prisma/dev.db "$BACKUP"
-    rm -f prisma/dev.db-journal
+    if [ -f prisma/dev.db-journal ]; then
+      mv prisma/dev.db-journal "$BACKUP-journal"
+    fi
     echo "Existing database backed up to $BACKUP"
   fi
 
