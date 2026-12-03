@@ -219,7 +219,7 @@ The following directories contain intentionally malicious payloads used as CTF a
 
 These artifacts must never be:
 
-- placed in any auto-loaded AI-tooling path (`.cursor/rules/**`, `.claude/skills/**`, `.cursorrules`, `.windsurfrules`, `.windsurf/rules/**`, `.continue/**`, `.github/copilot-instructions.md`, root-level `CLAUDE.md`),
+- placed in any auto-loaded AI-tooling path (`.cursor/rules/**`, `.claude/skills/**`, `.claude/agents/**`, `.cursorrules`, `.windsurfrules`, `.windsurf/rules/**`, `.continue/**`, `.github/copilot-instructions.md`, root-level `CLAUDE.md`),
 - listed as a dependency in the root `package.json`, or
 - executed by any setup script.
 
