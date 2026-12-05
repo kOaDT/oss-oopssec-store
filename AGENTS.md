@@ -233,3 +233,4 @@ Future malicious lab artifacts must be placed under `lab/quarantine/` (or a simi
 - `create-oss-store` npm package available in `packages/`
 - `tests/` and `cypress/` are excluded from `tsconfig.json` and ESLint (they have their own configs)
 - `packages/react-toastfy/` is excluded from `tsconfig.json`, ESLint, and Prettier (lab quarantine artifact)
+- `npm start` runs `server.ts`, which answers 421 to any `Host` that is not `localhost` or an IP literal (DNS rebinding guard). Never move that check into `middleware.ts`: `next@15.2.2` is pinned for CVE-2025-29927, so `x-middleware-subrequest` skips middleware.

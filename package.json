@@ -24,8 +24,8 @@
   "scripts": {
     "dev": "next dev --turbopack -H localhost",
     "build": "next build",
-    "start": "next start -H localhost",
-    "start:network": "next start -H 0.0.0.0",
+    "start": "tsx server.ts localhost",
+    "start:network": "tsx server.ts 0.0.0.0",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
