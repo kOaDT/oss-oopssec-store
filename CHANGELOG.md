@@ -4,6 +4,30 @@ All notable changes to OopsSec Store are documented here. This changelog follows
 
 Entries are summarized from the [GitHub release notes](https://github.com/kOaDT/oss-oopssec-store/releases) at each release.
 
+## [v2.26.1] - 2026-12-05
+
+[Release notes](https://github.com/kOaDT/oss-oopssec-store/releases/tag/v2.26.1)
+
+### Changed
+
+- **Breaking:** The production server (`npm start`, `npm run start:network`, Docker image) answers `421 Misdirected Request` unless `Host` is `localhost` or an IP; open the lab that way, and make reverse proxies forward `Host: localhost` or an IP.
+- **Breaking:** `npm run setup` now asks before resetting an existing `prisma/dev.db` and keeps it by default; run `npm run setup -- --reset` to start from a fresh database.
+- The walkthrough site drops the Topics menu entry and tag pages; roadmap chapter titles link to their topic pages.
+- The code review agent lives in `.claude/agents/`, referenced by `CONTRIBUTING.md` and excluded from the Docker image and `npx create-oss-store` labs.
+- The challenge parity test now checks the README hero count and every challenge count in `EDUCATORS.md`.
+- Dependencies move to Astro 7.4.13, `prettier-plugin-astro` 1.x, and `chalk` 6.0.1 and `degit` 3.10.1 in `create-oss-store`.
+- CI moves to `actions/setup-node` 7.1.0, now tracked by Dependabot, `docker/github-builder` 1.20.0 and `cypress-io/github-action` 7.4.10.
+
+### Fixed
+
+- The flag checker reports simultaneous submissions of the same correct flag as already found, not "Invalid flag".
+- The flag checker refetches progress on open and after each submission, so it stays in sync with the server.
+- The server now enforces the 99-units-per-product cart limit and returns a 400 for larger quantities.
+
+### Security
+
+- A custom Node server (`server.ts`) blocks DNS rebinding, where a web page open in the browser reaches the lab through its own hostname; the check sits outside Next middleware, beyond reach of the CVE-2025-29927 bypass. Existing labs are protected only once updated (see [Updating an existing install](README.md#updating-an-existing-install)); `npm run dev` stays unprotected.
+
 ## [v2.26.0] - 2026-11-18
 
 [Release notes](https://github.com/kOaDT/oss-oopssec-store/releases/tag/v2.26.0)
@@ -820,6 +844,7 @@ Entries are summarized from the [GitHub release notes](https://github.com/kOaDT/
 
 - The news page no longer shows an unneeded MD5 reference.
 
+[v2.26.1]: https://github.com/kOaDT/oss-oopssec-store/compare/v2.26.0...v2.26.1
 [v2.26.0]: https://github.com/kOaDT/oss-oopssec-store/compare/v2.25.0...v2.26.0
 [v2.25.0]: https://github.com/kOaDT/oss-oopssec-store/compare/v2.24.0...v2.25.0
 [v2.24.0]: https://github.com/kOaDT/oss-oopssec-store/compare/v2.23.0...v2.24.0
