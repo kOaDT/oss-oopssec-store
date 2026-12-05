@@ -103,6 +103,7 @@ You will be told which way the triage went, including when a report is judged ou
 The application has no authentication worth the name and is meant to be broken. Treat it as hostile software:
 
 - Run it on `localhost` or an isolated VM. The documented commands stay on loopback (`npm start` binds `127.0.0.1`, Docker publishes `-p 127.0.0.1:3000:3000`) — keep it that way.
+- Loopback alone does not stop DNS rebinding, where a web page you visit points its own hostname at `127.0.0.1` to reach the lab. `npm start` and the Docker image answer `421` to any `Host` that is not `localhost` or an IP address. `npm run dev` has no such check: do not browse untrusted sites while it runs.
 - Never expose it to the internet, a company network, or a shared school network. See the [Educator Kit deployment FAQ](EDUCATORS.md#deployment-faq).
 - Never seed it with real data, real credentials, or credentials reused elsewhere.
 - Give each player their own instance: progress is stored per instance, so a shared one leaks solves.
