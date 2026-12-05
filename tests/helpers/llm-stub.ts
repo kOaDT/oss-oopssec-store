@@ -5,7 +5,7 @@ export const LLM_STUB_URL = "http://127.0.0.1:11435/v1";
 export const LLM_STUB_MODEL = "stub";
 export const LLM_STUB_API_KEY = "stub-key";
 
-const SERVER_COMMAND = `LLM_BASE_URL=${LLM_STUB_URL} LLM_MODEL=${LLM_STUB_MODEL} LLM_API_KEY=${LLM_STUB_API_KEY} npm run dev`;
+const SERVER_COMMAND = `npm run build && LLM_BASE_URL=${LLM_STUB_URL} LLM_MODEL=${LLM_STUB_MODEL} LLM_API_KEY=${LLM_STUB_API_KEY} npm start`;
 
 interface ToolCall {
   id: string;

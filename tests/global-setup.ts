@@ -16,7 +16,7 @@ export default async function globalSetup() {
     }
   } catch (error) {
     throw new Error(
-      `Test server is not running at ${baseUrl}. Start it with "npm run dev" before running tests.\n${error}`
+      `Test server is not running at ${baseUrl}. Start it with "npm run build && npm start" before running tests.\n${error}`
     );
   }
 
