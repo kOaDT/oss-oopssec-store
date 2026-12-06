@@ -33,6 +33,7 @@ const eslintConfig = defineConfig([
   {
     files: ["tests/**/*.ts", "cypress/**/*.ts"],
     rules: {
+      "@typescript-eslint/no-unused-expressions": "off",
       "@typescript-eslint/no-require-imports": "off",
       "@typescript-eslint/no-explicit-any": "off",
       "prettier/prettier": "error",

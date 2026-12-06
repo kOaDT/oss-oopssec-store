@@ -1,10 +1,4 @@
-import {
-  apiRequest,
-  TEST_USERS,
-  extractAuthTokenFromHeaders,
-  loginOrFail,
-  BASE_URL,
-} from "../helpers/api";
+import { apiRequest, TEST_USERS, loginOrFail, BASE_URL } from "../helpers/api";
 import { FLAGS } from "../helpers/flags";
 
 describe("Open Redirect on Login", () => {
