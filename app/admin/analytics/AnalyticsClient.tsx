@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { getStoredUser } from "@/lib/client-auth";
+import { formatDateTime } from "@/lib/format";
 
 interface Visit {
   id: string;
@@ -92,10 +93,6 @@ export default function AnalyticsClient() {
     setFilterIp("");
     setIsFiltering(true);
     await fetchAnalytics();
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleString();
   };
 
   if (isLoading) {
@@ -325,7 +322,7 @@ export default function AnalyticsClient() {
                       className="border-b border-slate-100 dark:border-slate-800"
                     >
                       <td className="px-4 py-3 text-slate-900 dark:text-slate-100">
-                        {formatDate(visit.createdAt)}
+                        {formatDateTime(visit.createdAt)}
                       </td>
                       <td className="px-4 py-3">
                         {/* Render IP with HTML support for geo-location badges */}
