@@ -151,7 +151,7 @@ describe("AES-CBC Padding Oracle", () => {
       bytes[6] ^= 0xff;
       const tampered = bytes.toString("hex");
 
-      const { status, data } = await apiRequest<{ error: string }>(
+      const { status } = await apiRequest<{ error: string }>(
         `/api/documents/share?token=${tampered}`
       );
 

@@ -1,5 +1,4 @@
 import { encryptShareToken, decryptShareToken } from "../../lib/share-crypto";
-import crypto from "crypto";
 
 describe("Share Crypto (AES-CBC)", () => {
   it("encrypts and decrypts a plaintext round-trip", () => {
@@ -52,7 +51,6 @@ describe("Share Crypto (AES-CBC)", () => {
   it("padding oracle distinguishes bad padding from bad plaintext", () => {
     const token = encryptShareToken("order:ORD-001");
     const bytes = Buffer.from(token, "hex");
-    const iv = bytes.subarray(0, 16);
     const cipherBlock = bytes.subarray(16, 32);
 
     let throwCount = 0;

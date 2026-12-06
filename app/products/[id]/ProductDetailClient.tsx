@@ -169,6 +169,7 @@ export default function ProductDetailClient({
                   type="image/svg+xml"
                   className="h-full w-full object-cover"
                 >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={product.imageUrl}
                     alt={product.name}

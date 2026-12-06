@@ -9,7 +9,6 @@ export default function ForgotPasswordForm() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [requestedAt, setRequestedAt] = useState("");
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -17,12 +16,10 @@ export default function ForgotPasswordForm() {
     setIsLoading(true);
 
     try {
-      const data = await api.post<{
+      await api.post<{
         message: string;
-        requestedAt: string;
       }>("/api/auth/forgot-password", { email });
 
-      setRequestedAt(data.requestedAt);
       setSubmitted(true);
     } catch (error) {
       const errorMessage =
