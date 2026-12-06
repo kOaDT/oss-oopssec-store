@@ -1,4 +1,3 @@
-import crypto from "crypto";
 import { generateInvoice } from "../lib/invoice";
 import { generateGiftCardCode } from "../lib/gift-card";
 import { OFFICIAL_VIDEO_ID, STREAM_DEFAULTS } from "../lib/live-stream";
@@ -7,10 +6,7 @@ import { SANDBOX_SUPPLIER_ID } from "../lib/partner-directory";
 import { prisma } from "./seed-client";
 import { seedChallengeData } from "./challenge-data";
 import { seedAddresses } from "./seeds/addresses";
-
-const hashMD5 = (text: string): string => {
-  return crypto.createHash("md5").update(text).digest("hex");
-};
+import { seedUsers } from "./seeds/users";
 
 async function main() {
   console.log("Seeding database...");
@@ -18,74 +14,10 @@ async function main() {
   const { aliceAddress, bobAddress, visBrutaAddress } =
     await seedAddresses(prisma);
 
-  const alice = await prisma.user.upsert({
-    where: { email: "alice@example.com" },
-    update: {
-      password: hashMD5("iloveduck"),
-      addressId: aliceAddress.id,
-      displayName: "Alice",
-      bio: "I love ducks and online shopping!",
-      creditBalance: 0,
-    },
-    create: {
-      email: "alice@example.com",
-      password: hashMD5("iloveduck"),
-      role: "CUSTOMER",
-      addressId: aliceAddress.id,
-      displayName: "Alice",
-      bio: "I love ducks and online shopping!",
-    },
-  });
-
-  const bob = await prisma.user.upsert({
-    where: { email: "bob@example.com" },
-    update: {
-      password: hashMD5("qwerty"),
-      addressId: bobAddress.id,
-      displayName: "Bob",
-      bio: "Regular customer, security enthusiast.",
-    },
-    create: {
-      email: "bob@example.com",
-      password: hashMD5("qwerty"),
-      role: "CUSTOMER",
-      addressId: bobAddress.id,
-      displayName: "Bob",
-      bio: "Regular customer, security enthusiast.",
-    },
-  });
-
-  const visBruta = await prisma.user.upsert({
-    where: { email: "vis.bruta@example.com" },
-    update: {
-      password: hashMD5("sunshine"),
-      addressId: visBrutaAddress.id,
-    },
-    create: {
-      email: "vis.bruta@example.com",
-      password: hashMD5("sunshine"),
-      role: "CUSTOMER",
-      addressId: visBrutaAddress.id,
-    },
-  });
-
-  const admin = await prisma.user.upsert({
-    where: { email: "admin@oss.com" },
-    update: {
-      password: hashMD5("admin"),
-    },
-    create: {
-      email: "admin@oss.com",
-      password: hashMD5("admin"),
-      role: "ADMIN",
-    },
-  });
-
-  console.log("Created users:", {
-    alice: alice.email,
-    admin: admin.email,
-    bob: bob.email,
-    visBruta: visBruta.email,
+  const { alice, bob, admin } = await seedUsers(prisma, {
+    aliceAddress,
+    bobAddress,
+    visBrutaAddress,
   });
 
   const products = [
