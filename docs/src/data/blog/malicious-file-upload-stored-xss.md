@@ -22,8 +22,8 @@ The admin panel in OopsSec Store lets you upload product images, including SVGs.
 
 You need admin access. Two attack chains can get you there:
 
-- [SQL injection to dump the admin password hash](/posts/sql-injection-writeup/)
-- [Weak MD5 hashing to crack the admin password](/posts/weak-md5-hashing-admin-compromise/)
+- [SQL injection to dump the admin password hash](/oss-oopssec-store/posts/sql-injection-writeup/)
+- [Weak MD5 hashing to crack the admin password](/oss-oopssec-store/posts/weak-md5-hashing-admin-compromise/)
 
 Do those first.
 
