@@ -46,6 +46,10 @@ export function formatDateUTC(dateString: string): string {
   }
 }
 
+export function formatDateTime(dateString: string): string {
+  return new Date(dateString).toLocaleString();
+}
+
 export const CATEGORY_LABELS: Record<FlagCategory, string> = {
   INJECTION: "Injection",
   AUTHENTICATION: "Authentication",

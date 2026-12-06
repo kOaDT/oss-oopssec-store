@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import FlagDisplay from "../../components/FlagDisplay";
 import { getStoredUser } from "@/lib/client-auth";
+import { formatDateTime } from "@/lib/format";
 
 interface AdminReview {
   id: string;
@@ -112,10 +113,6 @@ export default function ReviewsClient() {
     setIsFiltering(true);
     setError(null);
     await fetchReviews(author || undefined);
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleString();
   };
 
   if (isLoading) {
@@ -352,7 +349,7 @@ export default function ReviewsClient() {
                       </td>
                       <td className="whitespace-nowrap px-6 py-4">
                         <span className="text-sm text-slate-500 dark:text-slate-400">
-                          {formatDate(review.createdAt)}
+                          {formatDateTime(review.createdAt)}
                         </span>
                       </td>
                     </tr>
