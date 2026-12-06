@@ -1,4 +1,3 @@
-import { generateInvoice } from "../lib/invoice";
 import { generateGiftCardCode } from "../lib/gift-card";
 import { OFFICIAL_VIDEO_ID, STREAM_DEFAULTS } from "../lib/live-stream";
 import { ensurePartnerSigningKey } from "../lib/partner-keys";
@@ -9,6 +8,7 @@ import { seedAddresses } from "./seeds/addresses";
 import { seedUsers } from "./seeds/users";
 import { seedProducts } from "./seeds/products";
 import { seedReviews } from "./seeds/reviews";
+import { seedOrders } from "./seeds/order";
 
 async function main() {
   console.log("Seeding database...");
@@ -27,103 +27,7 @@ async function main() {
 
   await seedChallengeData(prisma);
 
-  const bobOrderIds = ["ORD-001", "ORD-002", "ORD-003"];
-
-  await prisma.orderItem.deleteMany({
-    where: {
-      orderId: {
-        in: bobOrderIds,
-      },
-    },
-  });
-
-  await prisma.order.deleteMany({
-    where: {
-      id: {
-        in: bobOrderIds,
-      },
-    },
-  });
-
-  const orderItemsMapping: Record<
-    string,
-    Array<{ productIndex: number; quantity: number }>
-  > = {
-    "ORD-001": [
-      { productIndex: 0, quantity: 2 },
-      { productIndex: 1, quantity: 2 },
-      { productIndex: 5, quantity: 1 },
-    ],
-    "ORD-002": [
-      { productIndex: 2, quantity: 2 },
-      { productIndex: 16, quantity: 2 },
-    ],
-    "ORD-003": [
-      { productIndex: 3, quantity: 2 },
-      { productIndex: 14, quantity: 1 },
-    ],
-  };
-
-  for (const orderId of bobOrderIds) {
-    const items = orderItemsMapping[orderId];
-    const orderTotal = items.reduce((sum, item) => {
-      const product = allProducts[item.productIndex];
-      return sum + product.price * item.quantity;
-    }, 0);
-
-    const order = await prisma.order.create({
-      data: {
-        id: orderId,
-        userId: bob.id,
-        addressId: bobAddress.id,
-        total: Math.round(orderTotal * 100) / 100,
-        status:
-          orderId === "ORD-001"
-            ? "DELIVERED"
-            : orderId === "ORD-002"
-              ? "SHIPPED"
-              : "PROCESSING",
-      },
-    });
-
-    const orderItems = [];
-    for (const item of items) {
-      const product = allProducts[item.productIndex];
-      const orderItem = await prisma.orderItem.create({
-        data: {
-          orderId: order.id,
-          productId: product.id,
-          quantity: item.quantity,
-          priceAtPurchase: product.price,
-        },
-      });
-      orderItems.push({ ...orderItem, product });
-    }
-
-    await generateInvoice({
-      orderId: order.id,
-      createdAt: order.createdAt,
-      customerName: "Bob",
-      customerEmail: bob.email,
-      address: {
-        street: bobAddress.street,
-        city: bobAddress.city,
-        state: bobAddress.state,
-        zipCode: bobAddress.zipCode,
-        country: bobAddress.country,
-      },
-      items: orderItems.map((item) => ({
-        name: item.product.name,
-        quantity: item.quantity,
-        priceAtPurchase: item.priceAtPurchase,
-      })),
-      total: order.total,
-    });
-
-    console.log(`Created order ${order.id} with invoice`);
-  }
-
-  console.log(`Created ${bobOrderIds.length} orders for Bob with invoices`);
+  await seedOrders(prisma, { products: allProducts, bob, bobAddress });
 
   // Seed visitor logs for analytics
   const existingVisitorLogs = await prisma.visitorLog.findFirst();
