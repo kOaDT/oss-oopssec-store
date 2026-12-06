@@ -1,4 +1,3 @@
-import { ensurePartnerSigningKey } from "../lib/partner-keys";
 import { prisma } from "./seed-client";
 import { seedChallengeData } from "./challenge-data";
 import { seedAddresses } from "./seeds/addresses";
@@ -13,6 +12,7 @@ import { seedStreamConfig } from "./seeds/stream-config";
 import { seedGiftCards } from "./seeds/gift-cards";
 import { seedSupplierOrders } from "./seeds/supplier-orders";
 import { seedProjectInit } from "./seeds/project-init";
+import { seedPartnerKeys } from "./seeds/partner-keys";
 
 async function main() {
   console.log("Seeding database...");
@@ -45,7 +45,7 @@ async function main() {
 
   await seedSupplierOrders(prisma);
 
-  console.log(`Partner API signing key ready at ${ensurePartnerSigningKey()}`);
+  seedPartnerKeys();
 
   // Last: the boot guard reads this row as proof the seed ran to completion, so
   // a seed that dies halfway must not leave it behind.
