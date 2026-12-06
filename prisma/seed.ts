@@ -8,6 +8,7 @@ import { seedChallengeData } from "./challenge-data";
 import { seedAddresses } from "./seeds/addresses";
 import { seedUsers } from "./seeds/users";
 import { seedProducts } from "./seeds/products";
+import { seedReviews } from "./seeds/reviews";
 
 async function main() {
   console.log("Seeding database...");
@@ -22,72 +23,7 @@ async function main() {
   });
 
   const allProducts = await seedProducts(prisma);
-  const existingReviews = await prisma.review.findMany();
-
-  if (existingReviews.length === 0 && allProducts.length > 0) {
-    const firstProduct = allProducts[0];
-    const secondProduct = allProducts[1];
-    const thirdProduct = allProducts[2];
-
-    await prisma.review.createMany({
-      data: [
-        {
-          productId: firstProduct.id,
-          content: "Great product! Highly recommend it.",
-          author: alice.email,
-        },
-        {
-          productId: firstProduct.id,
-          content: "Excellent quality and fast delivery.",
-          author: bob.email,
-        },
-        {
-          productId: secondProduct.id,
-          content: "Amazing value for money. Will buy again!",
-          author: alice.email,
-        },
-        {
-          productId: thirdProduct.id,
-          content: "Perfect for my needs. Very satisfied!",
-          author: bob.email,
-        },
-        {
-          productId: thirdProduct.id,
-          content: "Good product, but could be better.",
-          author: "anonymous",
-        },
-        {
-          productId: thirdProduct.id,
-          content: "This product sucks!",
-          author: "anonymous",
-        },
-        {
-          productId: thirdProduct.id,
-          content:
-            "Heard the devs left some old flags lying around at the root... files that say exactly what they are. Classic mistake!",
-          author: "Mr. Robot",
-        },
-        {
-          productId: firstProduct.id,
-          content: "For those who come after.",
-          author: "Gustave",
-        },
-        {
-          productId: secondProduct.id,
-          content: "When one falls, we continue.",
-          author: "Maelle",
-        },
-        {
-          productId: thirdProduct.id,
-          content: "Do you want to fly?",
-          author: "Esquie",
-        },
-      ],
-    });
-    console.log("Created sample reviews");
-  } else {
-    console.log("Reviews already exist, skipping review creation");
-  }
+  await seedReviews(prisma, { products: allProducts, alice, bob });
 
   await seedChallengeData(prisma);
 
