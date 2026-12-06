@@ -10,6 +10,7 @@ import { seedProducts } from "./seeds/products";
 import { seedReviews } from "./seeds/reviews";
 import { seedOrders } from "./seeds/order";
 import { seedVisitorLogs } from "./seeds/visitor-logs";
+import { seedWishlists } from "./seeds/wishlist";
 
 async function main() {
   console.log("Seeding database...");
@@ -32,71 +33,7 @@ async function main() {
 
   await seedVisitorLogs(prisma);
 
-  const existingWishlists = await prisma.wishlist.findFirst();
-
-  if (!existingWishlists) {
-    const aliceWishlist = await prisma.wishlist.create({
-      data: {
-        id: "wl-alice-001",
-        name: "My Favorites",
-        userId: alice.id,
-        isPublic: false,
-      },
-    });
-
-    await prisma.wishlistItem.createMany({
-      data: [
-        { wishlistId: aliceWishlist.id, productId: allProducts[0].id },
-        { wishlistId: aliceWishlist.id, productId: allProducts[3].id },
-        { wishlistId: aliceWishlist.id, productId: allProducts[8].id },
-      ],
-    });
-
-    const bobWishlist = await prisma.wishlist.create({
-      data: {
-        id: "wl-bob-001",
-        name: "Weekend Groceries",
-        userId: bob.id,
-        isPublic: false,
-      },
-    });
-
-    await prisma.wishlistItem.createMany({
-      data: [
-        { wishlistId: bobWishlist.id, productId: allProducts[1].id },
-        { wishlistId: bobWishlist.id, productId: allProducts[5].id },
-        { wishlistId: bobWishlist.id, productId: allProducts[7].id },
-        { wishlistId: bobWishlist.id, productId: allProducts[11].id },
-      ],
-    });
-
-    const bolaFlag = await prisma.flag.findUnique({
-      where: { slug: "broken-object-level-authorization" },
-    });
-
-    await prisma.wishlist.create({
-      data: {
-        id: "wl-internal-001",
-        name: "Q4 Procurement List",
-        userId: admin.id,
-        isPublic: false,
-        note: bolaFlag?.flag ?? "OSS{brok3n_0bj3ct_l3v3l_4uth0r1z4t10n}",
-      },
-    });
-
-    await prisma.wishlistItem.createMany({
-      data: [
-        { wishlistId: "wl-internal-001", productId: allProducts[4].id },
-        { wishlistId: "wl-internal-001", productId: allProducts[9].id },
-        { wishlistId: "wl-internal-001", productId: allProducts[10].id },
-        { wishlistId: "wl-internal-001", productId: allProducts[13].id },
-      ],
-    });
-
-    console.log("Created wishlists for Alice, Bob, and admin");
-  } else {
-    console.log("Wishlists already exist, skipping wishlist creation");
-  }
+  await seedWishlists(prisma, { products: allProducts, alice, bob, admin });
 
   await prisma.coupon.upsert({
     where: { code: "FLASHSALE" },
