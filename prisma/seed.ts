@@ -12,6 +12,7 @@ import { seedCoupons } from "./seeds/coupons";
 import { seedStreamConfig } from "./seeds/stream-config";
 import { seedGiftCards } from "./seeds/gift-cards";
 import { seedSupplierOrders } from "./seeds/supplier-orders";
+import { seedProjectInit } from "./seeds/project-init";
 
 async function main() {
   console.log("Seeding database...");
@@ -48,15 +49,7 @@ async function main() {
 
   // Last: the boot guard reads this row as proof the seed ran to completion, so
   // a seed that dies halfway must not leave it behind.
-  const existingProjectInit = await prisma.projectInit.findFirst();
-  if (!existingProjectInit) {
-    await prisma.projectInit.create({
-      data: {},
-    });
-    console.log("Created project initialization timestamp");
-  } else {
-    console.log("Project initialization already exists, skipping");
-  }
+  await seedProjectInit(prisma);
 
   console.log("Seeding completed!");
 }
