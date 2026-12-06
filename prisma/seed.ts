@@ -6,6 +6,7 @@ import { ensurePartnerSigningKey } from "../lib/partner-keys";
 import { SANDBOX_SUPPLIER_ID } from "../lib/partner-directory";
 import { prisma } from "./seed-client";
 import { seedChallengeData } from "./challenge-data";
+import { seedAddresses } from "./seeds/addresses";
 
 const hashMD5 = (text: string): string => {
   return crypto.createHash("md5").update(text).digest("hex");
@@ -14,57 +15,8 @@ const hashMD5 = (text: string): string => {
 async function main() {
   console.log("Seeding database...");
 
-  const aliceAddress = await prisma.address.upsert({
-    where: { id: "addr-alice-001" },
-    update: {},
-    create: {
-      id: "addr-alice-001",
-      street: "Al-Buhtori St. 58",
-      city: "Amman",
-      state: "Amman Governorate",
-      zipCode: "11118",
-      country: "Jordan",
-    },
-  });
-
-  const bobAddress = await prisma.address.upsert({
-    where: { id: "addr-bob-001" },
-    update: {},
-    create: {
-      id: "addr-bob-001",
-      street: "Friedrichstraße 123",
-      city: "Berlin",
-      state: "Berlin",
-      zipCode: "10117",
-      country: "Germany",
-    },
-  });
-
-  const visBrutaAddress = await prisma.address.upsert({
-    where: { id: "addr-vis-bruta-001" },
-    update: {},
-    create: {
-      id: "addr-vis-bruta-001",
-      street: "Via Forza Bruta 42",
-      city: "Rome",
-      state: "Lazio",
-      zipCode: "00100",
-      country: "Italy",
-    },
-  });
-
-  await prisma.address.upsert({
-    where: { id: "addr-default-001" },
-    update: {},
-    create: {
-      id: "addr-default-001",
-      street: "123 Main Street",
-      city: "New York",
-      state: "NY",
-      zipCode: "10001",
-      country: "USA",
-    },
-  });
+  const { aliceAddress, bobAddress, visBrutaAddress } =
+    await seedAddresses(prisma);
 
   const alice = await prisma.user.upsert({
     where: { email: "alice@example.com" },
