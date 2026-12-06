@@ -1,5 +1,4 @@
 import { generateGiftCardCode } from "../lib/gift-card";
-import { OFFICIAL_VIDEO_ID, STREAM_DEFAULTS } from "../lib/live-stream";
 import { ensurePartnerSigningKey } from "../lib/partner-keys";
 import { SANDBOX_SUPPLIER_ID } from "../lib/partner-directory";
 import { prisma } from "./seed-client";
@@ -12,6 +11,7 @@ import { seedOrders } from "./seeds/order";
 import { seedVisitorLogs } from "./seeds/visitor-logs";
 import { seedWishlists } from "./seeds/wishlist";
 import { seedCoupons } from "./seeds/coupons";
+import { seedStreamConfig } from "./seeds/stream-config";
 
 async function main() {
   console.log("Seeding database...");
@@ -38,19 +38,7 @@ async function main() {
 
   await seedCoupons(prisma);
 
-  const existingStreamConfig = await prisma.streamConfig.findFirst();
-  if (!existingStreamConfig) {
-    await prisma.streamConfig.create({
-      data: { ...STREAM_DEFAULTS, isLive: true, hijacked: false },
-    });
-    console.log("Created OopsSec Live stream config");
-  } else {
-    await prisma.streamConfig.update({
-      where: { id: existingStreamConfig.id },
-      data: { liveVideoId: OFFICIAL_VIDEO_ID, hijacked: false },
-    });
-    console.log("Reset OopsSec Live stream config");
-  }
+  await seedStreamConfig(prisma);
 
   const seededGiftCardCreatedAt = new Date("2025-01-15T10:42:33.456Z");
   const seededGiftCardCode = generateGiftCardCode(
