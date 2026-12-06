@@ -11,6 +11,7 @@ import { seedReviews } from "./seeds/reviews";
 import { seedOrders } from "./seeds/order";
 import { seedVisitorLogs } from "./seeds/visitor-logs";
 import { seedWishlists } from "./seeds/wishlist";
+import { seedCoupons } from "./seeds/coupons";
 
 async function main() {
   console.log("Seeding database...");
@@ -35,18 +36,7 @@ async function main() {
 
   await seedWishlists(prisma, { products: allProducts, alice, bob, admin });
 
-  await prisma.coupon.upsert({
-    where: { code: "FLASHSALE" },
-    update: { usedCount: 0 },
-    create: {
-      code: "FLASHSALE",
-      discount: 0.5,
-      maxUses: 1,
-      usedCount: 0,
-    },
-  });
-
-  console.log("Created FLASHSALE coupon");
+  await seedCoupons(prisma);
 
   const existingStreamConfig = await prisma.streamConfig.findFirst();
   if (!existingStreamConfig) {
