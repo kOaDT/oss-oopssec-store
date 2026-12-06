@@ -124,6 +124,7 @@ export const CURRICULUM: Chapter[] = [
         category: "AUTHORIZATION",
         estimatedMinutes: [45, 60],
         walkthroughSlug: "live-stream-hijack",
+        prerequisites: [1, 3],
       },
       {
         title: "Path traversal in document API",

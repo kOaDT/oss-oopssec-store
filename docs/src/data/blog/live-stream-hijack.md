@@ -64,9 +64,31 @@ Open the public `/live` page (also linked in the footer). It embeds the "officia
 
 ![Official Live](../../assets/images/live-stream-hijack/official-live.png)
 
-### Step 3: Read the stream config
+Keep the DevTools **Network** tab open, filtered on **Fetch/XHR**, while it loads. You see the store's background calls (`/api/cart`, `/api/tracking`, `/api/flags/count`…), but none of them touches the stream: `/live` is a Next.js server component that reads the stream config on the server and sends back finished HTML. To find the endpoint behind the broadcast, you need the page staff use to manage it.
 
-The admin panel is hidden from you in the UI, but the read endpoint is not actually admin-gated. Call it directly:
+### Step 3: Find the stream management page
+
+The store hides admin links from customers, but hiding a link does not remove the page. There are two ways to find it, both covered in the Reconnaissance & Disclosure chapter.
+
+**Read the admin bundle**, as in the [public env variable leak](https://koadt.github.io/oss-oopssec-store/posts/next-public-env-variable-leak/) challenge. Open `/admin`. You get "Forbidden: You do not have administrator privileges.", but only after the page has loaded: the page is served to anyone, and the refusal appears once its JavaScript calls `/api/admin` and gets a 403. That JavaScript holds the whole admin menu. Open the **Sources** tab and run a global search (`Ctrl+Shift+F`, or `Cmd+Option+F` on macOS) for `"/admin/`. The admin page chunk under `/_next/static/chunks/app/admin/` lists every staff route, including:
+
+```js
+{href:"/admin/live",title:"Stream Management",description:"Control the OopsSec Live broadcast", ...}
+```
+
+**Or brute-force it**, as in the [plaintext passwords in logs](https://koadt.github.io/oss-oopssec-store/posts/plaintext-password-in-logs/) challenge. `/admin` is the obvious place to look, and a standard wordlist finds the pages under it. Real pages answer `200` and unknown paths `404`, with or without a session:
+
+```bash
+gobuster dir -u http://localhost:3000/admin -w /usr/share/seclists/Discovery/Web-Content/common.txt
+```
+
+Among the results: `analytics`, `documents`, `live`, `products` and `reviews`. `live` is the one that matches the broadcast.
+
+### Step 4: Open the panel as a customer
+
+Visit `/admin/live`. The page only sends anonymous visitors to the login form, so your customer session is enough to load it. It renders the stream config, and where the "Update stream" button should be, it says "Only administrators can update the broadcast."
+
+Watch the **Network** tab while it loads: the panel calls `GET /api/live/stream` with your customer cookie, and that endpoint is not admin-gated. You can replay it outside the browser with the `authToken` cookie from **Application > Cookies**:
 
 ```bash
 curl -b "authToken=<your-jwt-token>" \
@@ -77,7 +99,22 @@ The response leaks the full config — `rtmpUrl`, `streamKey`, and the current `
 
 > **Lab scope:** here the RTMP url and stream key are illustrative — there's no live ingest server to push to, so the hijack below works through the YouTube video swap (the unprotected `POST`) instead. In the real FIFA case that leaked key _was_ the exploit: with the stream key sitting in the URL, an attacker could push their own feed straight into the broadcast pipeline. Same root cause — operational secrets handed to an unprivileged session — this lab just stops at exposing them rather than wiring up a real ingest.
 
-### Step 4: Hijack the broadcast
+### Step 5: Find the write call
+
+The button is hidden, but its code still ships to you. Run the same global search for `/api/live/stream`. You get two matches in the `/admin/live` chunk: the `GET` you just saw, and the handler behind the hidden button:
+
+```js
+fetch("/api/live/stream", {
+  method: "POST",
+  credentials: "include",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ liveVideoId: a }),
+});
+```
+
+Updating the stream is a `POST` to the same endpoint, with a JSON body holding a YouTube video id.
+
+### Step 6: Hijack the broadcast
 
 The update endpoint accepts a `liveVideoId` and never checks your role. Point it at a video of your choosing:
 
@@ -92,7 +129,7 @@ The server accepts the write. Reload `/live` and the public broadcast now plays 
 
 ![Hijacked Live](../../assets/images/live-stream-hijack/hijack.png)
 
-### Step 5: The flag
+### Step 7: The flag
 
 ```
 OSS{brok3n_funct10n_l3v3l_4uth0r1z4t10n}
