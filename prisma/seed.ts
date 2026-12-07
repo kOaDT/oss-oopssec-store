@@ -14,6 +14,15 @@ import { seedSupplierOrders } from "./seeds/supplier-orders";
 import { seedProjectInit } from "./seeds/project-init";
 import { seedPartnerKeys } from "./seeds/partner-keys";
 
+/**
+ * Seed data and logic live in prisma/seeds/, one module per model group.
+ * Database modules export seedX(prisma, deps), called here in dependency order.
+ * Update the relevant module to change demo data. New rows a challenge needs
+ * belong in seedChallengeData (prisma/challenge-data.ts): db:upgrade replays
+ * only that function, not the full seed or the modules in prisma/seeds/.
+ * Modules that read flags (wishlists, supplier orders) must run after
+ * seedChallengeData.
+ */
 async function main() {
   console.log("Seeding database...");
 
