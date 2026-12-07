@@ -16,7 +16,8 @@ import { seedPartnerKeys } from "./seeds/partner-keys";
 
 /**
  * Seed data and logic live in prisma/seeds/, one module per model group.
- * Database modules export seedX(prisma, deps), called here in dependency order.
+ * Database modules export seedX(prisma, deps), called here in dependency order;
+ * seedPartnerKeys() is the exception and takes no arguments.
  * Update the relevant module to change demo data. New rows a challenge needs
  * belong in seedChallengeData (prisma/challenge-data.ts): db:upgrade replays
  * only that function, not the full seed or the modules in prisma/seeds/.
