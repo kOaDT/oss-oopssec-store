@@ -43,6 +43,12 @@ interface FeedChallenge {
   difficulty: Difficulty;
   /** Matches the app's `FlagCategory` enum, so this joins with `/api/flags`. */
   category: Category;
+  /** `CWE-…` id from the seed, or null when the challenge has none. */
+  cwe: string | null;
+  /** OWASP Top 10 id (`A05:2025`) from the seed, or null when absent. */
+  owasp: string | null;
+  /** CVE id from the seed, or null when the challenge is not CVE-backed. */
+  cve: string | null;
   /** Hands-on minutes to expect. A null `max` means open-ended. */
   estimatedMinutes: { min: number; max: number | null };
   url: string;
@@ -114,6 +120,9 @@ export const GET: APIRoute = async ({ site }) => {
       slug: entry.slug,
       difficulty: entry.difficulty,
       category: entry.category,
+      cwe: entry.cwe ?? null,
+      owasp: entry.owasp ?? null,
+      cve: entry.cve ?? null,
       estimatedMinutes: {
         min: entry.estimatedMinutes[0],
         max: entry.estimatedMinutes[1],

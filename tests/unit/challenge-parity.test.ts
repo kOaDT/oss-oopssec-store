@@ -279,6 +279,18 @@ describe("docs/src/data/roadmap.ts", () => {
         challenge.slug,
         flag!.walkthroughSlug,
       ]);
+      expect([challenge.slug, challenge.cve]).toEqual([
+        challenge.slug,
+        flag!.cve,
+      ]);
+      expect([challenge.slug, challenge.cwe]).toEqual([
+        challenge.slug,
+        flag!.cwe,
+      ]);
+      expect([challenge.slug, challenge.owasp]).toEqual([
+        challenge.slug,
+        flag!.owasp,
+      ]);
     }
   });
 
