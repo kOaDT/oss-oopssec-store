@@ -101,7 +101,7 @@ The response leaks the full config — `rtmpUrl`, `streamKey`, and the current `
 
 ### Step 5: Find the write call
 
-The button is hidden, but its code still ships to you. Run the same global search for `/api/live/stream`. You get two matches in the `/admin/live` chunk: the `GET` you just saw, and the handler behind the hidden button:
+The button is hidden, but its code still ships to you, in the `/admin/live` chunk. Stay on `/admin/live`: DevTools only searches the scripts the current page has loaded, so the same search run from `/admin` finds nothing. In **Sources**, search for `/api/live/stream`. You get two matches: the `GET` you just saw, and the handler behind the hidden button:
 
 ```js
 fetch("/api/live/stream", {
