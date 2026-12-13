@@ -34,6 +34,16 @@ describe("Open Redirect on Login", () => {
     });
   });
 
+  describe("Callback discovery", () => {
+    it("GET /internal/oauth answers 403, so a wordlist scan of /internal reports it", async () => {
+      const { status } = await apiRequest("/internal/oauth", {
+        redirect: "manual",
+      });
+
+      expect(status).toBe(403);
+    });
+  });
+
   describe("Internal callback page access control", () => {
     it("redirects when only authToken is present", async () => {
       const authToken = await loginOrFail(email, password);

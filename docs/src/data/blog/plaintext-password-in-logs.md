@@ -59,13 +59,7 @@ Run gobuster (or any directory brute-forcer) against the app:
 gobuster dir -u http://localhost:3000 -w /usr/share/seclists/Discovery/Web-Content/common.txt
 ```
 
-`/monitoring` shows up, which is worth poking at. Enumerate one level deeper:
-
-```bash
-gobuster dir -u http://localhost:3000/monitoring -w /usr/share/seclists/Discovery/Web-Content/common.txt
-```
-
-This turns up `/monitoring/siem` -- not linked anywhere in the app.
+`/monitoring` shows up with a `307` redirect to `/monitoring/siem`, a page that nothing in the app links to.
 
 ## The SIEM dashboard
 
