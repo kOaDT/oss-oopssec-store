@@ -148,9 +148,9 @@ body {
 .anniversary-sheen {
   background-image: linear-gradient(
     110deg,
-    #4ade80 40%,
-    #f0fdf4 50%,
-    #4ade80 60%
+    --theme(--color-primary-400) 40%,
+    --theme(--color-primary-50) 50%,
+    --theme(--color-primary-400) 60%
   );
   background-size: 250% 100%;
   background-clip: text;

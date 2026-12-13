@@ -20,7 +20,7 @@
     "web",
     "security"
   ],
-  "description": "OSS – OopsSec Store, a vulnerable e-commerce for modern web security training.",
+  "description": "OSS – OopsSec Store, a vulnerable e-commerce app for modern web security training.",
   "scripts": {
     "dev": "next dev --turbopack -H localhost",
     "build": "next build",

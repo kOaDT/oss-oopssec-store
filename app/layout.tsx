@@ -17,7 +17,7 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   title: "OSS – OopsSec Store",
   description:
-    "OSS – OopsSec Store, a vulnerable e-commerce for modern web security training.",
+    "OSS – OopsSec Store, a vulnerable e-commerce app for modern web security training.",
 };
 
 export default function RootLayout({
