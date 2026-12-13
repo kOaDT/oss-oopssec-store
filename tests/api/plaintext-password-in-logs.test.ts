@@ -1,4 +1,9 @@
-import { apiRequest, TEST_USERS, waitForCondition } from "../helpers/api";
+import {
+  apiRequest,
+  BASE_URL,
+  TEST_USERS,
+  waitForCondition,
+} from "../helpers/api";
 import { FLAGS } from "../helpers/flags";
 
 const BASIC_AUTH_ROOT_ADMIN = "Basic cm9vdDphZG1pbg==";
@@ -16,6 +21,18 @@ interface LogsResponse {
 }
 
 describe("Plaintext Password in Logs", () => {
+  describe("SIEM console discovery", () => {
+    it("GET /monitoring redirects to /monitoring/siem, so a root wordlist scan reveals the console", async () => {
+      const { status, headers } = await apiRequest("/monitoring", {
+        redirect: "manual",
+      });
+
+      expect(status).toBe(307);
+      const location = new URL(headers.get("location") ?? "", BASE_URL);
+      expect(location.pathname).toBe("/monitoring/siem");
+    });
+  });
+
   describe("Login triggers log entry with plaintext password", () => {
     it("POST /api/auth/login logs credentials; GET /api/monitoring/logs with Basic auth returns logs containing password and flag", async () => {
       await apiRequest("/api/auth/login", {

@@ -73,13 +73,21 @@ No validation at all. The app redirects to an external domain.
 
 ### Step 3: Discovering internal endpoints
 
-With the open redirect confirmed, let's look for internal resources worth targeting:
+With the open redirect confirmed, let's look for internal resources worth targeting. A scan of the root turns up `/internal`, which redirects to `/`. Enumerate under it:
 
 ```bash
 gobuster dir -u http://localhost:3000/internal -w /usr/share/wordlists/dirb/common.txt
 ```
 
-This turns up `/internal/oauth/callback`. Visiting it directly while authenticated just kicks you back to the homepage. The page exists, but it won't render through normal navigation.
+`oauth` answers `403`: the path exists, but serves nothing on its own. Go one level deeper:
+
+```bash
+gobuster dir -u http://localhost:3000/internal/oauth -w /usr/share/wordlists/dirb/common.txt
+```
+
+This turns up `callback`, with a `307` back to the homepage. Visiting `/internal/oauth/callback` while authenticated does the same: the page exists, but it won't render through normal navigation.
+
+The login responses give the same path away. Every login with a `redirect` parameter, including the ones from steps 1 and 2, sets an `oauth_callback` cookie next to `authToken`. In DevTools, the **Network** tab shows it in the `Set-Cookie` headers of the `POST /api/auth/login` response, scoped to `Path=/internal/oauth/callback`.
 
 ### Step 4: Exploiting the redirect to access the internal page
 

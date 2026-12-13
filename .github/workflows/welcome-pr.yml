@@ -141,7 +141,7 @@ jobs:
             } else if (isFirstContribution) {
               paragraphs.push(
                 `Welcome @${author}, and thanks for your first PR here!`,
-                `Code Quality and the exploitation suite are running now. You can follow them in the [Checks tab](${repoUrl}/pull/${prNumber}/checks). If one goes red and the message isn't obvious, ask in this thread rather than force-pushing blind.`,
+                `Code Quality and the exploitation suite start once a maintainer approves the run: GitHub holds workflows from first-time contributors until then. You can follow them in the [Checks tab](${repoUrl}/pull/${prNumber}/checks). If one goes red and the message isn't obvious, ask in this thread rather than force-pushing blind.`,
                 reviewerTip,
                 `[Contributing guide](${contributing}) · [Code of conduct](${conduct}). A maintainer will pick this up shortly.`
               );

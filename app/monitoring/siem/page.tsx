@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useEffect, useCallback, useRef } from "react";
 
 interface LogEntry {
@@ -268,6 +269,12 @@ function Dashboard() {
             </span>
           </div>
           <div className="flex items-center gap-4">
+            <Link
+              href="/monitoring/internal-status"
+              className="font-mono text-xs text-slate-400 hover:text-cyan-400"
+            >
+              Internal status
+            </Link>
             <div className="flex items-center gap-2">
               <span
                 className={`h-2 w-2 rounded-full ${autoRefresh ? "bg-green-400" : "bg-slate-600"}`}
