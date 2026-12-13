@@ -1,6 +1,7 @@
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import PageHero from "../components/PageHero";
+import { GITHUB_REPO } from "@/lib/config";
 
 export default function Terms() {
   return (
@@ -53,32 +54,23 @@ export default function Terms() {
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-8 dark:border-slate-800 dark:bg-slate-800/50">
               <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-slate-100">
-                Prohibited Uses
+                Safety Warnings
               </h2>
               <div className="space-y-4 text-slate-700 dark:text-slate-300">
                 <p className="leading-relaxed">
-                  You are expressly prohibited from:
+                  OopsSec Store ships with real, exploitable vulnerabilities.
+                  Never:
                 </p>
                 <ul className="ml-6 list-disc space-y-2">
                   <li>
-                    Deploying this application to any production environment or
-                    public-facing server
+                    Deploy it to production or expose it on a public-facing
+                    server
                   </li>
+                  <li>Run it anywhere unauthorized users could reach it</li>
+                  <li>Feed it real user data or sensitive information</li>
                   <li>
-                    Using this application in any environment where it could be
-                    accessed by unauthorized users
-                  </li>
-                  <li>
-                    Using this application to process, store, or transmit real
-                    user data or sensitive information
-                  </li>
-                  <li>
-                    Using this application for any commercial purpose or as part
-                    of any commercial service
-                  </li>
-                  <li>
-                    Modifying this application to remove security warnings and
-                    deploying it as a production system
+                    Strip the security warnings and run it as a production
+                    system
                   </li>
                 </ul>
               </div>
@@ -128,12 +120,10 @@ export default function Terms() {
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-8 dark:border-slate-800 dark:bg-slate-800/50">
               <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-slate-100">
-                Acceptable Use
+                Where to Run It
               </h2>
               <div className="space-y-4 text-slate-700 dark:text-slate-300">
-                <p className="leading-relaxed">
-                  This application may only be used in:
-                </p>
+                <p className="leading-relaxed">Run it only in:</p>
                 <ul className="ml-6 list-disc space-y-2">
                   <li>
                     Isolated local development environments on your personal
@@ -157,20 +147,25 @@ export default function Terms() {
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-8 dark:border-slate-800 dark:bg-slate-800/50">
               <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-slate-100">
-                Acknowledgment
+                License
               </h2>
               <div className="space-y-4 text-slate-700 dark:text-slate-300">
                 <p className="leading-relaxed">
-                  By accessing or using this application, you acknowledge that
-                  you have read, understood, and agree to be bound by these
-                  Terms of Service. You understand that this application is for
-                  educational purposes only and that deploying it in a
-                  production environment is strictly prohibited.
+                  OopsSec Store is released under the MIT License. It lets you
+                  use, copy, modify, redistribute and sell the code, commercial
+                  training included, as long as the copyright notice and license
+                  text stay with every copy. The warnings above are safety
+                  advice and add no conditions to that license.
                 </p>
                 <p className="leading-relaxed">
-                  If you do not agree to these terms, you must immediately cease
-                  using this application and remove it from any systems where it
-                  has been installed.
+                  <a
+                    href={`${GITHUB_REPO}/blob/main/LICENSE`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-primary-600 underline-offset-2 hover:underline dark:text-primary-400"
+                  >
+                    Read the full license
+                  </a>
                 </p>
               </div>
             </div>
