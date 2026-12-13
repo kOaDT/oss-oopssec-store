@@ -6,5 +6,12 @@
     "type": "course",
     "date": "2026-04-29",
     "language": "pt-BR"
+  },
+  {
+    "title": "Night School (8): Hacking a Buggy Site (part 1)",
+    "author": "Dr. Allen Harper",
+    "url": "https://www.youtube.com/watch?v=jf4Oe_BP48E",
+    "type": "course",
+    "date": "2026-12-09"
   }
 ]
