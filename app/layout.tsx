@@ -6,6 +6,7 @@ import HintPanelWrapper from "./components/HintPanelWrapper";
 import ConsoleWelcome from "./components/ConsoleWelcome";
 import VisitorTracker from "./components/VisitorTracker";
 import OnboardingGuide from "./components/OnboardingGuide";
+import AnniversaryRibbon from "./components/AnniversaryRibbon";
 
 const poppins = Poppins({
   weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
@@ -27,6 +28,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${poppins.variable} font-poppins antialiased`}>
+        <AnniversaryRibbon />
         {children}
         <FlagCheckerWrapper />
         <HintPanelWrapper />

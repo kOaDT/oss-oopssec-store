@@ -127,6 +127,43 @@ body {
   animation: border-spin 3s linear infinite;
 }
 
+/* Animating grid rows from 0fr lets the bar push the page down smoothly instead of jumping. */
+@keyframes anniversary-enter {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+@keyframes anniversary-sheen {
+  0%,
+  70% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+.anniversary-sheen {
+  background-image: linear-gradient(
+    110deg,
+    #4ade80 40%,
+    #f0fdf4 50%,
+    #4ade80 60%
+  );
+  background-size: 250% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: anniversary-sheen 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anniversary-sheen {
+    animation: none;
+  }
+}
+
 @keyframes fade-in-up {
   from {
     opacity: 0;

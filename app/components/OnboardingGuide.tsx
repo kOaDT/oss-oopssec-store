@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { DOCS_ROADMAP_URL, GITHUB_REPO, TUTORIAL_FLAG } from "@/lib/config";
 
-const STORAGE_KEY = "oss_onboarding_seen";
-const SEEN_EVENT = "oss:onboarding-seen";
+export const STORAGE_KEY = "oss_onboarding_seen";
+export const SEEN_EVENT = "oss:onboarding-seen";
 
 const CODE_CHIP =
   "rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-primary-700 dark:bg-slate-700 dark:text-primary-300";
