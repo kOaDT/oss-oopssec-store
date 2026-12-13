@@ -2,7 +2,7 @@
 name: oopssec-store-code-reviewer
 description: >
   Code review of a Git branch of OSS – OopsSec Store, an intentionally
-  vulnerable e-commerce app used as a CTF platform: does not report intentional
+  vulnerable e-commerce app for security training: does not report intentional
   vulnerabilities, checks that they stay exploitable. Use for a code review, a
   branch comparison or before merging a PR. Triggers: "review", "revue",
   "compare branches", "check my PR". For a pull request, invoke it from `main`

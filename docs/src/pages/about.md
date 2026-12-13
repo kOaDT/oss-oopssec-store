@@ -13,7 +13,7 @@ This site hosts the walkthroughs: one per challenge, from vulnerability to explo
 
 ```bash
 # With Node.js
-npx create-oss-store my-ctf-lab && cd my-ctf-lab && npm start
+npx create-oss-store my-lab && cd my-lab && npm start
 
 # With Docker
 docker run -p 127.0.0.1:3000:3000 leogra/oss-oopssec-store
@@ -45,7 +45,7 @@ Weighing it against OWASP Juice Shop or DVWA? The [comparison](/oss-oopssec-stor
 
 ## Features
 
-- 38 CTF challenges across 11 chapters, laid out as a structured [learning roadmap](/oss-oopssec-store/roadmap)
+- 38 challenges across 11 chapters, laid out as a structured [learning roadmap](/oss-oopssec-store/roadmap)
 - A walkthrough and an in-app vulnerability reference for each challenge
 - A player dashboard tracking progress by difficulty and category
 - A Hall of Fame for players who capture every flag, with a shareable badge

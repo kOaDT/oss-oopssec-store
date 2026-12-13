@@ -1,6 +1,6 @@
 # create-oss-store
 
-Create a new [OSS – OopsSec Store](https://github.com/kOaDT/oss-oopssec-store) instance for web security CTF training.
+Create a new [OSS – OopsSec Store](https://github.com/kOaDT/oss-oopssec-store) instance, a deliberately vulnerable Next.js app for hands-on web security training.
 
 ## Requirements
 
@@ -10,8 +10,8 @@ than failing halfway through the install.
 ## Quick Start
 
 ```bash
-npx create-oss-store my-ctf-lab
-cd my-ctf-lab
+npx create-oss-store my-lab
+cd my-lab
 npm start
 ```
 
@@ -30,13 +30,13 @@ always produces the same lab. Pin it to keep a classroom or a write-up
 reproducible:
 
 ```bash
-npx create-oss-store@2.20.0 my-ctf-lab
+npx create-oss-store@2.20.0 my-lab
 ```
 
 Use `--ref` to install something else, for instance the latest development state:
 
 ```bash
-npx create-oss-store my-ctf-lab --ref main
+npx create-oss-store my-lab --ref main
 ```
 
 ## What it does

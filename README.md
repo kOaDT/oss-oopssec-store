@@ -47,7 +47,7 @@ Find the bugs. Exploit them. Understand why they work.
                                 /_/
 
 # Start with Node.js
-npx create-oss-store my-ctf-lab && cd my-ctf-lab && npm start
+npx create-oss-store my-lab && cd my-lab && npm start
 
 # Start with Docker
 docker run -p 127.0.0.1:3000:3000 leogra/oss-oopssec-store
@@ -93,7 +93,7 @@ docker run -p 127.0.0.1:3000:3000 leogra/oss-oopssec-store
 <td width="56" align="center" valign="top"><img src="https://img.shields.io/badge/1-15803d?style=for-the-badge" alt="Step 1"></td>
 <td valign="top">
 <b>Start the lab</b><br>
-<code>npx create-oss-store my-ctf-lab &amp;&amp; cd my-ctf-lab &amp;&amp; npm start</code><br>
+<code>npx create-oss-store my-lab &amp;&amp; cd my-lab &amp;&amp; npm start</code><br>
 <sub>Or <a href="#docker">run it with Docker</a>. The store comes up on <a href="http://localhost:3000">localhost:3000</a>.</sub>
 </td>
 </tr>
@@ -180,8 +180,8 @@ The curriculum also covers the attack surface that arrived with AI-assisted deve
 ### Quick start
 
 ```bash
-npx create-oss-store my-ctf-lab
-cd my-ctf-lab
+npx create-oss-store my-lab
+cd my-lab
 npm start
 ```
 

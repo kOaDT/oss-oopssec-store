@@ -2,7 +2,7 @@
   "name": "create-oss-store",
   "version": "2.26.1",
   "type": "module",
-  "description": "Create a new OSS – OopsSec Store instance for web security CTF training",
+  "description": "Create a new OSS – OopsSec Store instance, a deliberately vulnerable Next.js app for hands-on web security training",
   "author": "kOaDT",
   "license": "MIT",
   "repository": {
