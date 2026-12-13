@@ -1,0 +1,199 @@
+---
+import IconX from "@/assets/icons/IconX.svg";
+import { SOCIALS } from "@/constants";
+
+const repoUrl = SOCIALS.find(social => social.name === "GitHub")?.href;
+if (!repoUrl) throw new Error("SOCIALS has no GitHub entry");
+---
+
+<aside class="anniversary" data-anniversary hidden aria-label="Lab anniversary">
+  <div class="anniversary__inner max-w-app">
+    <p class="anniversary__text">
+      <span>
+        <span aria-hidden="true">🎂</span>
+        <span class="anniversary__age" data-anniversary-age></span>
+        of breaking things on purpose.
+        <span class="whitespace-nowrap">Thank you for playing!</span>
+      </span>
+      <span class="anniversary__divider" aria-hidden="true"></span>
+      <a
+        class="anniversary__action"
+        href={repoUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span aria-hidden="true">★</span> Star on GitHub
+        <span class="anniversary__arrow" aria-hidden="true">
+          →
+        </span>
+      </a>
+    </p>
+    <button
+      type="button"
+      class="anniversary__dismiss"
+      data-anniversary-dismiss
+      aria-label="Dismiss anniversary message"
+    >
+      <span aria-hidden="true">
+        <IconX />
+      </span>
+    </button>
+  </div>
+</aside>
+
+<!-- Inline so the date is read in the visitor's browser before first paint, not frozen at build time -->
+<script is:inline data-astro-rerun>
+  (function () {
+    const now = new Date();
+    const day = now.getDate();
+    const age = now.getFullYear() - 2025;
+    if (now.getMonth() !== 11 || day < 17 || day > 23 || age < 1) return;
+
+    const key = "oss:anniversary-dismissed-" + now.getFullYear();
+    if (localStorage.getItem(key)) return;
+
+    const el = document.querySelector("[data-anniversary]");
+    el.querySelector("[data-anniversary-age]").textContent =
+      age + (age === 1 ? " year" : " years");
+    // Fade in on a full page load only, not on every client-side navigation.
+    if (document.readyState === "loading") el.classList.add("is-entering");
+    el.hidden = false;
+
+    el.querySelector("[data-anniversary-dismiss]").addEventListener(
+      "click",
+      () => {
+        el.hidden = true;
+        localStorage.setItem(key, "1");
+      }
+    );
+  })();
+</script>
+
+<style>
+  .anniversary {
+    background: #11151f;
+    color: #c9ced8;
+  }
+
+  .anniversary__inner {
+    position: relative;
+    margin-inline: auto;
+    padding: 0.5rem 2.25rem;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+  }
+
+  .anniversary.is-entering .anniversary__inner {
+    animation: anniversary-enter 400ms ease-out;
+  }
+
+  .anniversary__text {
+    margin: 0;
+    text-align: center;
+  }
+
+  .anniversary__age {
+    font-weight: 700;
+    background-image: linear-gradient(
+      110deg,
+      #34d399 40%,
+      #ecfdf5 50%,
+      #34d399 60%
+    );
+    background-size: 250% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: anniversary-sheen 6s ease-in-out infinite;
+  }
+
+  .anniversary__divider {
+    display: none;
+  }
+
+  .anniversary__action {
+    font-weight: 700;
+    white-space: nowrap;
+    color: #fff;
+    text-decoration: none;
+    text-underline-offset: 4px;
+  }
+  .anniversary__action:hover,
+  .anniversary__action:focus-visible {
+    text-decoration: underline;
+  }
+
+  .anniversary__arrow {
+    display: inline-block;
+    transition: transform 180ms ease;
+  }
+  .anniversary__action:hover .anniversary__arrow {
+    transform: translateX(2px);
+  }
+
+  .anniversary__dismiss {
+    position: absolute;
+    top: 50%;
+    right: 0.75rem;
+    display: inline-flex;
+    padding: 0.25rem;
+    border: none;
+    background: none;
+    color: #7b8394;
+    transform: translateY(-50%);
+    transition: color 180ms ease;
+  }
+  .anniversary__dismiss:hover,
+  .anniversary__dismiss:focus-visible {
+    color: #fff;
+  }
+  .anniversary__dismiss :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  @keyframes anniversary-enter {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @keyframes anniversary-sheen {
+    0%,
+    70% {
+      background-position: 100% 0;
+    }
+    100% {
+      background-position: 0% 0;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .anniversary__inner {
+      font-size: 0.875rem;
+    }
+    .anniversary__text {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+    .anniversary__divider {
+      display: block;
+      width: 1px;
+      height: 0.875rem;
+      background: rgb(255 255 255 / 0.2);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .anniversary.is-entering .anniversary__inner,
+    .anniversary__age {
+      animation: none;
+    }
+    .anniversary__arrow,
+    .anniversary__dismiss {
+      transition: none;
+    }
+  }
+</style>
