@@ -23,7 +23,11 @@ echo ""
 
 # npm only warns about engines.node, so refuse an older Node here, before
 # anything is installed or the existing database is removed.
-REQUIRED_NODE_MAJOR=$(sed -n 's/.*"node": *">=\([0-9]*\).*/\1/p' package.json | head -n 1)
+REQUIRED_NODE_MAJOR=$(sed -n 's/.*"node": *"[^0-9]*\([0-9][0-9]*\).*/\1/p' package.json | head -n 1)
+if [ -z "$REQUIRED_NODE_MAJOR" ]; then
+  echo "Could not read the minimum Node.js major from engines.node in package.json." >&2
+  exit 1
+fi
 NODE_VERSION=$(node --version)
 NODE_MAJOR=$(echo "$NODE_VERSION" | sed 's/^v\([0-9]*\).*/\1/')
 if [ "$NODE_MAJOR" -lt "$REQUIRED_NODE_MAJOR" ]; then
