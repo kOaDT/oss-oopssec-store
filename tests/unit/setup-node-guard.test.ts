@@ -11,34 +11,27 @@ import {
 import os from "os";
 import path from "path";
 
-/**
- * `npm run setup` is the manual install path, and npm only warns about
- * `engines`. Without a guard of its own, setup.sh installs on an old Node with
- * an EBADENGINE warning buried in the output, which the CLI refuses outright.
- *
- * The script is run from a throwaway copy with `node`, `npm` and `npx` stubbed
- * on the PATH: a regression would otherwise install dependencies, delete
- * prisma/dev.db and start the app from the real working tree.
- */
-
 const ROOT = path.resolve(__dirname, "..", "..");
+const PACKAGE_JSON = readFileSync(path.join(ROOT, "package.json"), "utf-8");
 const REQUIRED_MAJOR = Number(
-  JSON.parse(
-    readFileSync(path.join(ROOT, "package.json"), "utf-8")
-  ).engines.node.match(/\d+/)[0]
+  JSON.parse(PACKAGE_JSON).engines.node.match(/\d+/)[0]
 );
+const OLDER_NODE = `v${REQUIRED_MAJOR - 1}.20.2`;
 
-function runSetupWithNode(version: string) {
+const withEnginesNode = (range: string) =>
+  JSON.stringify({ engines: { node: range } }, null, 2);
+
+// The setup script runs in a throwaway copy with node and npm stubbed on the
+// PATH, so a broken guard cannot install, reset the database or start the app
+// in the working tree.
+function runSetupWithNode(version: string, packageJson = PACKAGE_JSON) {
   const sandbox = mkdtempSync(path.join(os.tmpdir(), "setup-node-guard-"));
   mkdirSync(path.join(sandbox, "scripts"));
   copyFileSync(
     path.join(ROOT, "scripts", "setup.sh"),
     path.join(sandbox, "scripts", "setup.sh")
   );
-  copyFileSync(
-    path.join(ROOT, "package.json"),
-    path.join(sandbox, "package.json")
-  );
+  writeFileSync(path.join(sandbox, "package.json"), packageJson);
 
   const bin = path.join(sandbox, "bin");
   const calls = path.join(sandbox, "calls.log");
@@ -59,6 +52,8 @@ function runSetupWithNode(version: string) {
     timeout: 20000,
     killSignal: "SIGKILL",
   });
+  // Without bash (native Windows) or on timeout, status is null: surface why.
+  if (result.error) throw result.error;
 
   return {
     ...result,
@@ -68,12 +63,38 @@ function runSetupWithNode(version: string) {
 }
 
 describe("npm run setup Node version guard", () => {
-  it("refuses a Node older than engines.node before touching anything", () => {
-    const result = runSetupWithNode(`v${REQUIRED_MAJOR - 2}.20.2`);
+  it("refuses the major just below engines.node before touching anything", () => {
+    const result = runSetupWithNode(OLDER_NODE);
 
     expect(result.status).toBe(1);
     expect(result.stderr).toContain(
-      `needs Node.js ${REQUIRED_MAJOR} or newer, but this is v${REQUIRED_MAJOR - 2}.20.2`
+      `needs Node.js ${REQUIRED_MAJOR} or newer, but this is ${OLDER_NODE}`
+    );
+    expect(result.calls).toBe("");
+    expect(result.envCreated).toBe(false);
+  });
+
+  it.each([
+    `^${REQUIRED_MAJOR}`,
+    `${REQUIRED_MAJOR}.x`,
+    `>= ${REQUIRED_MAJOR}`,
+  ])("reads the minimum major from an engines.node of %s", (range) => {
+    const result = runSetupWithNode(OLDER_NODE, withEnginesNode(range));
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(`needs Node.js ${REQUIRED_MAJOR} or newer`);
+    expect(result.calls).toBe("");
+  });
+
+  it("stops when engines.node holds no version number", () => {
+    const result = runSetupWithNode(
+      `v${REQUIRED_MAJOR}.0.0`,
+      withEnginesNode("lts/*")
+    );
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(
+      "Could not read the minimum Node.js major from engines.node"
     );
     expect(result.calls).toBe("");
     expect(result.envCreated).toBe(false);
