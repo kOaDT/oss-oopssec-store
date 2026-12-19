@@ -399,6 +399,7 @@ export const CURRICULUM: Chapter[] = [
         category: "SUPPLY_CHAIN",
         estimatedMinutes: [60, 90],
         walkthroughSlug: "supply-chain-poisoned-rules-chain",
+        prerequisites: [10],
       },
       {
         title: "AI rules file backdoor",
@@ -407,6 +408,7 @@ export const CURRICULUM: Chapter[] = [
         category: "SUPPLY_CHAIN",
         estimatedMinutes: [20, 30],
         walkthroughSlug: "supply-chain-poisoned-rules-chain",
+        prerequisites: [36],
       },
       {
         title: "react2shell (CVE-2025-55182)",
