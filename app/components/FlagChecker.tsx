@@ -9,6 +9,13 @@ import { formatSlug } from "@/lib/format";
 
 const INITIAL_ANIMATION_DURATION = 10000;
 
+const REJECTION_MESSAGES: Partial<Record<string, string>> = {
+  legacy:
+    "That flag is from an older version of the lab. Flags are now unique to each install: capture it again here.",
+  foreign:
+    "That flag comes from another install. Flags are unique to each install: capture it here.",
+};
+
 interface FlagCheckerProps {
   totalFlags: number;
 }
@@ -206,8 +213,9 @@ export default function FlagChecker({
         }
         setFlagInput("");
       } else {
-        setMessage("Invalid flag. Try again!");
-        setTimeout(() => setMessage(null), 3000);
+        const explanation = REJECTION_MESSAGES[data.reason];
+        setMessage(explanation ?? "Invalid flag. Try again!");
+        setTimeout(() => setMessage(null), explanation ? 6000 : 3000);
       }
     } catch (error) {
       console.error("Error verifying flag:", error);

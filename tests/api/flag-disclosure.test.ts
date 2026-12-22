@@ -1,6 +1,6 @@
 import { flags as seedFlags } from "../../prisma/flags";
 import { apiRequest } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 /**
  * The lab hands out flag values through the API, so the API is what has to
@@ -22,15 +22,15 @@ import { FLAGS } from "../helpers/flags";
  * expectations and pass.
  */
 
-const SOLVED = { slug: "react2shell", value: FLAGS.REACT2SHELL };
+const SOLVED = { slug: "react2shell", value: getFlag("react2shell") };
 
 /**
- * Real flag values, from the seed the database is built from. Scanning for
+ * Real flag values, derived the way the server derives them. Scanning for
  * these rather than for /OSS\{.*\}/ keeps the literal `OSS{...}` placeholders
  * the UI prints in its input hints from reading as leaks.
  */
-const VALUE_BY_SLUG = new Map(seedFlags.map((f) => [f.slug, f.flag]));
-const KNOWN_VALUES = seedFlags.map((f) => f.flag);
+const VALUE_BY_SLUG = new Map(seedFlags.map((f) => [f.slug, getFlag(f.slug)]));
+const KNOWN_VALUES = [...VALUE_BY_SLUG.values()];
 
 interface FlagSummary {
   id: string;

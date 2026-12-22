@@ -149,7 +149,7 @@ Hit `/admin`.
 ## Flag
 
 ```
-OSS{w34k_jwt_s3cr3t_k3y}
+OSS{w34k_jwt_s3cr3t_k3y_••••••••••••}
 ```
 
 ## Remediation

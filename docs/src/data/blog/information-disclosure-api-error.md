@@ -106,7 +106,7 @@ The error response looks like this:
         "connected": true,
         "version": "Prisma Client v6.19.1"
       },
-      "featureFlags": "OSS{1nf0_d1scl0sur3_4p1_3rr0r}"
+      "featureFlags": "OSS{1nf0_d1scl0sur3_4p1_3rr0r_••••••••••••}"
     }
   }
 }
@@ -119,7 +119,7 @@ The flag is in `debug.systemDiagnostics.featureFlags`.
 The flag is:
 
 ```
-OSS{1nf0_d1scl0sur3_4p1_3rr0r}
+OSS{1nf0_d1scl0sur3_4p1_3rr0r_••••••••••••}
 ```
 
 It shows up in the `featureFlags` field inside the `systemDiagnostics` object. Any request with at least one invalid field triggers it -- the API calls `getSystemDiagnostics()` and dumps everything into the response body. Any authenticated user can do this, no special privileges needed.

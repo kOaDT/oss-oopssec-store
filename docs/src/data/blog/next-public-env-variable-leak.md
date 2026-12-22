@@ -3,7 +3,7 @@ author: kOaDT
 authorGithubUrl: https://github.com/kOaDT
 authorGithubAvatar: https://avatars.githubusercontent.com/u/17499022?v=4
 pubDatetime: 2026-04-18T10:00:00Z
-title: "Reading Secrets From the Browser: The NEXT_PUBLIC_ Trap in Next.js"
+title: "Reading Secrets From the Browser: A Server-Only Variable Leaked Through Props in Next.js"
 slug: next-public-env-variable-leak
 draft: false
 tags:
@@ -11,10 +11,10 @@ tags:
   - information-disclosure
   - nextjs
   - ctf
-description: Exploiting a misused NEXT_PUBLIC_ environment variable in OopsSec Store to recover a payment secret embedded in the client JavaScript bundle.
+description: Recovering a server-only payment secret that an OopsSec Store Server Component passes to a Client Component, and that ships in the page HTML.
 ---
 
-Environment variables prefixed with `NEXT_PUBLIC_` in a Next.js project are substituted into the client JavaScript bundle at build time. The browser receives the literal value, which means any user can read it from the network panel or by searching the static chunks under `/_next/static/chunks/`. The OopsSec Store challenge stores a payment credential under that prefix and forwards it as a custom HTTP header from the checkout page. Recovering the value takes a single request inspection in the browser.
+Next.js keeps an environment variable out of the client bundle unless its name starts with `NEXT_PUBLIC_`. That rule says nothing about what server code does with the value once it has read it. The OopsSec Store checkout page reads a server-only payment credential and passes it to a client component, which forwards it as a custom HTTP header. Recovering the value takes a single request inspection in the browser, or a look at the page source.
 
 ## Table of contents
 
@@ -38,9 +38,9 @@ The application runs at `http://localhost:3000`.
 
 ## Vulnerability overview
 
-The checkout page reads `process.env.NEXT_PUBLIC_PAYMENT_SECRET` and attaches the value to the order request as the `X-Payment-Auth` header. Because the variable carries the `NEXT_PUBLIC_` prefix, the Next.js compiler replaces the call site with the literal string at build time. Every visitor who loads the checkout page downloads the credential as part of the page's JavaScript, whether or not they ever click "Complete Payment".
+The checkout page is a Server Component. It reads `process.env.PAYMENT_SECRET`, a variable without the `NEXT_PUBLIC_` prefix, and passes it as a prop to `CheckoutClient`, the Client Component that renders the payment form. To hydrate a Client Component, React sends its props to the browser: the value is serialized into the React Server Components (RSC) payload inlined in the HTML of `/checkout`. Every visitor who loads the checkout page receives the credential, whether or not they ever click "Complete Payment". The client then attaches it to the order request as the `X-Payment-Auth` header.
 
-The configuration mistake is common in production codebases. The `NEXT_PUBLIC_` prefix is often interpreted as a scoping rule, as if it meant "available to the application code", when its actual effect is to publish the value to every client.
+The mistake is common in production codebases. The `NEXT_PUBLIC_` prefix is read as the boundary between server and client, when the props of every Client Component cross that boundary too.
 
 ## Locating the attack surface
 
@@ -65,38 +65,51 @@ Open the browser developer tools (`F12`, or `Cmd+Option+I` on macOS) and switch 
 In the **Headers** panel, scroll to **Request Headers**. The frontend has attached a custom header that does not belong to a normal browser request:
 
 ```
-X-Payment-Auth: T1NTe3B1YmxpY18zbnZpcjBubWVudF92NHJpNGJsM30=
+X-Payment-Auth: T1NTe3B1YmxpY18zbnZpcjBubWVudF92NHJpNGJsM1••••••••••••••••••
 ```
 
 ![Network tab showing the X-Payment-Auth request header on POST /api/orders](../../assets/images/next-public-env-variable-leak/network-header.png)
 
 ### 4. Decode the captured value
 
-The value is base64-encoded. Decode it from the **Console** tab:
+The value is base64-encoded. Decode it from the **Console** tab, pasting the header value you captured:
 
 ```javascript
-atob("T1NTe3B1YmxpY18zbnZpcjBubWVudF92NHJpNGJsM30=");
+atob("<X-Payment-Auth value>");
 ```
 
 The decoded output is the flag:
 
 ```
-OSS{public_3nvir0nment_v4ri4bl3}
+OSS{public_3nvir0nment_v4ri4bl3_••••••••••••}
 ```
 
-### 5. Confirm the value is embedded in the static bundle
+### 5. Find the value in the page source
 
-The same string can be retrieved without sending any request. Open the **Sources** tab, run a global search (`Ctrl+Shift+F`, or `Cmd+Option+F` on macOS) for the literal value, and Chrome will point to a minified file under `/_next/static/chunks/`. The string is inlined directly in the compiled chunk for the checkout client component.
+The same string can be retrieved without sending any order, and without logging in. The checkout page is rendered on the server, prop included, before the client-side redirect to the login page runs:
 
-![Sources tab global search locating the leaked value in a Next.js chunk](../../assets/images/next-public-env-variable-leak/bundle-search.png)
+```bash
+curl -s http://localhost:3000/checkout | grep -o 'paymentSecret[^}]*'
+```
+
+The match sits in one of the inline `self.__next_f.push(...)` scripts of the page: the RSC payload React reads to hydrate `CheckoutClient`. In the browser, **View Page Source** on `/checkout` and a search for `paymentSecret` lead to the same place.
 
 ## Vulnerable code analysis
 
-The checkout client component reads the environment variable and attaches it to the order request:
+The checkout page reads the environment variable on the server and hands it to the client component:
+
+```tsx
+// app/checkout/page.tsx (Server Component)
+export default function CheckoutPage() {
+  const paymentSecret = process.env.PAYMENT_SECRET;
+  // ...
+  return <CheckoutClient paymentSecret={paymentSecret} />;
+}
+```
+
+The client component attaches it to the order request:
 
 ```typescript
-const paymentSecret = process.env.NEXT_PUBLIC_PAYMENT_SECRET ?? "";
-
 const order = await api.post(
   "/api/orders",
   {
@@ -108,15 +121,15 @@ const order = await api.post(
 );
 ```
 
-During the production build, the SWC compiler replaces `process.env.NEXT_PUBLIC_PAYMENT_SECRET` with the literal string defined in the environment file. The minifier later mangles local identifier names, but the substituted value is left untouched. As a result, the string `NEXT_PUBLIC_PAYMENT_SECRET` does not appear in the bundle, while the secret value does. Searching for the variable name returns nothing; searching for value-shaped patterns such as long base64 strings, `sk_live_`, `pk_`, or JWT tokens reveals the leak.
+Reading `process.env` in a Server Component is legitimate: the code runs on the server and so does the value, as long as it stays there. The leak is the prop. React serializes the props of a Client Component into the RSC payload so the browser can render it, and a string passed down is sent as is. Nothing in the bundle gives it away: the value is not in any static chunk, only in the HTML of the page that renders the component.
 
-The Next.js documentation describes this behavior explicitly, but the prefix is regularly misread. Developers tend to interpret `NEXT_PUBLIC_` as a scoping modifier when it is closer to a publication flag, and any value behind it ends up in the static asset bundle distributed to every client.
+The Next.js documentation warns about this case in its data security guide: anything a Server Component passes to a Client Component reaches the client. Because the prop is often added one file away from the `process.env` read, the review that would catch it rarely looks at both at once.
 
 ## Remediation
 
-### Move the credential to the server
+### Keep the credential on the server
 
-Code that needs access to the payment secret must run on the server. Drop the `NEXT_PUBLIC_` prefix from the environment variable and read it from a route handler, a server action, or a server component:
+Code that needs the payment secret must run on the server, in a route handler or a server action that calls the payment processor:
 
 ```typescript
 // app/api/orders/route.ts
@@ -145,22 +158,41 @@ await fetch("/api/orders", {
 });
 ```
 
-### Detect leaks at build time
+The checkout page passes `CheckoutClient` only what it renders: the cart, the totals, the user's address.
 
-A grep over the repository, run in CI, catches the most common variant: a `NEXT_PUBLIC_` variable whose name contains `SECRET`, `KEY`, `TOKEN`, or `PASSWORD`.
+### Taint the values that must never reach the client
 
-```bash
-grep -rE "NEXT_PUBLIC_.*(SECRET|KEY|TOKEN|PASSWORD)" .env* src/ app/
+React can refuse to send a value to a Client Component. Enable the taint APIs in `next.config.ts` (an experimental option):
+
+```typescript
+const nextConfig: NextConfig = {
+  experimental: {
+    taint: true,
+  },
+};
 ```
 
-Dedicated scanners such as TruffleHog and GitHub secret scanning will also flag the value once the bundle is pushed to a public branch.
+Then taint the secret where it is read. React throws if the value is later passed as a prop:
+
+```typescript
+import { experimental_taintUniqueValue } from "react";
+
+experimental_taintUniqueValue(
+  "Do not pass the payment secret to the client.",
+  process,
+  process.env.PAYMENT_SECRET
+);
+```
+
+Tainting is a safety net on top of the review, not a replacement for it: a value derived from the secret, such as a substring, is not tainted.
 
 ### Treat exposed values as compromised
 
-Any credential that has been built into a client bundle should be rotated. Static asset URLs are cached by CDNs, archived by services such as the Internet Archive, and indexed by automated crawlers, so the value cannot be assumed to disappear when the next build is deployed.
+Any credential that has reached a browser should be rotated. Rendered pages are cached by CDNs and proxies, saved by browsers and archived by crawlers, so the value cannot be assumed to disappear when the next build is deployed.
 
 ## References
 
 - [CWE-200: Exposure of Sensitive Information to an Unauthorized Actor](https://cwe.mitre.org/data/definitions/200.html)
-- [CWE-798: Use of Hard-coded Credentials](https://cwe.mitre.org/data/definitions/798.html)
-- [Next.js documentation: Bundling Environment Variables for the Browser](https://nextjs.org/docs/app/building-your-application/configuring/environment-variables#bundling-environment-variables-for-the-browser)
+- [Next.js documentation: Data Security](https://nextjs.org/docs/app/guides/data-security)
+- [React documentation: experimental_taintUniqueValue](https://react.dev/reference/react/experimental_taintUniqueValue)
+- [Next.js documentation: Bundling Environment Variables for the Browser](https://nextjs.org/docs/app/guides/environment-variables#bundling-environment-variables-for-the-browser)

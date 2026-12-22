@@ -1,6 +1,7 @@
 import type { PrismaClient } from "../lib/generated/prisma/client";
 import { CANARY_SLUGS, generateCanaryToken } from "../lib/sql-injection-canary";
 import { flags, flagHints } from "./flags";
+import { seedSupplierOrders } from "./seeds/supplier-orders";
 
 /**
  * Rows every install must carry, safe to re-apply on a database already in use:
@@ -8,7 +9,8 @@ import { flags, flagHints } from "./flags";
  * at ids these upserts preserve.
  */
 export const seedChallengeData = async (prisma: PrismaClient) => {
-  for (const flag of flags) {
+  // The tag is not a column: flags are derived from it at runtime.
+  for (const { tag: _tag, ...flag } of flags) {
     await prisma.flag.upsert({
       where: { slug: flag.slug },
       update: {
@@ -54,6 +56,10 @@ export const seedChallengeData = async (prisma: PrismaClient) => {
   console.log(`Ensured hints for ${Object.keys(flagHints).length} flags`);
 
   await seedCanaries(prisma);
+
+  // The partner portal orders are fixtures: replaying them is how an install
+  // seeded with a static flag gets the placeholder in its notes.
+  await seedSupplierOrders(prisma);
 
   // Revoking the leaked Hub token locks its owner out, the player included:
   // replaying the challenge data hands it back.

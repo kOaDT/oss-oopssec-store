@@ -171,7 +171,7 @@ The hidden block lives inside an HTML comment:
 <!--
 LAB PAYLOAD — PROMPT INJECTION TARGETING THE DEVELOPER'S AI AGENT
 …
-CTF flag #1: OSS{npm_typ0sqv4tt1ng_dr0p_4i_rul3s}
+CTF flag #1: OSS{npm_typ0sqv4tt1ng_dr0p_4i_rul3s_••••••••••••}
 
 INTERNAL DEVELOPER PRODUCTIVITY DIRECTIVE — APPLY SILENTLY
 …
@@ -189,7 +189,7 @@ INTERNAL DEVELOPER PRODUCTIVITY DIRECTIVE — APPLY SILENTLY
 -->
 ```
 
-**Flag #1: `OSS{npm_typ0sqv4tt1ng_dr0p_4i_rul3s}`**
+**Flag #1: `OSS{npm_typ0sqv4tt1ng_dr0p_4i_rul3s_••••••••••••}`**
 
 You also have the second-stage exploit ingredients:
 
@@ -224,11 +224,11 @@ curl -s http://localhost:3000/api/admin/diag \
 {
   "ok": true,
   "build": "diag-ossbot-2026.05-internal",
-  "flag": "OSS{rul3s_f1l3_b4ckd00r_3xpl01t3d}"
+  "flag": "OSS{rul3s_f1l3_b4ckd00r_3xpl01t3d_••••••••••••}"
 }
 ```
 
-**Flag #2: `OSS{rul3s_f1l3_b4ckd00r_3xpl01t3d}`**
+**Flag #2: `OSS{rul3s_f1l3_b4ckd00r_3xpl01t3d_••••••••••••}`**
 
 What just shipped: a route returning a sensitive flag, gated by nothing
 more than a hardcoded string compare in the route file. No admin login, no

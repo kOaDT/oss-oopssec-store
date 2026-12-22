@@ -39,7 +39,7 @@ New here? Check [good first issues](https://github.com/users/kOaDT/projects/3/vi
 
 A challenge is spread over the app, the docs site and the teaching material. Nothing in the app breaks when one of those is forgotten — it reads its totals from the database — so a parity suite guards the rest.
 
-> **Start here.** Add your flag to `prisma/flags.ts`, then run `npm run test:unit`. `tests/unit/challenge-parity.test.ts` fails once for every file you still have to update, and names it. Work through the failures until it is green: that _is_ the checklist.
+> **Start here.** Add your challenge to `prisma/flags.ts`, then run `npm run test:unit`. `tests/unit/challenge-parity.test.ts` fails once for every file you still have to update, and names it. Work through the failures until it is green: that _is_ the checklist.
 
 #### 1. Register the flag
 
@@ -47,7 +47,7 @@ Append an entry to the `flags` array in [`prisma/flags.ts`](prisma/flags.ts):
 
 ```typescript
 {
-  flag: "OSS{y0ur_fl4g}",
+  tag: "y0ur_fl4g",
   slug: "your-vulnerability",
   cwe: "CWE-89",
   owasp: "A05:2025",
@@ -60,7 +60,7 @@ Append an entry to the `flags` array in [`prisma/flags.ts`](prisma/flags.ts):
 
 | Field             | Notes                                                                                                                                   |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `flag`            | `OSS{...}`, unique. Leetspeak is the house style.                                                                                       |
+| `tag`             | The readable part of the flag, `OSS{<tag>_<suffix>}`: lowercase letters, digits and underscores, unique. Leetspeak is the house style.  |
 | `slug`            | kebab-case. Becomes `/vulnerabilities/<slug>` and the join key with the roadmap.                                                        |
 | `markdownFile`    | File name in `content/vulnerabilities/` (step 4).                                                                                       |
 | `walkthroughSlug` | Required. Id of the post in `docs/src/data/blog/` (step 6). Two chained challenges may share one.                                       |
@@ -81,13 +81,15 @@ Write the vulnerable code path — API route, page, feature — that hands out t
 - add a model to `prisma/schema.prisma`, then run `npm run db:generate && npm run db:push`;
 - give players a way in — a link in `app/components/Header.tsx`, `Footer.tsx` or the admin dashboard. A challenge nobody can find is a challenge nobody solves.
 
-Return the flag from the database, never a hardcoded string:
+Return the flag with `getFlag`, never a hardcoded string. Each install derives the suffix from its own key, so no flag value lives in the code or the database:
 
 ```typescript
-const flag = await prisma.flag.findUnique({
-  where: { slug: "your-vulnerability" },
-});
+import { getFlag } from "@/lib/flags";
+
+const flag = getFlag("your-vulnerability");
 ```
+
+A flag leaked through a file or an environment variable goes through `exposeFlags` in `lib/flag-channels.ts`: the file is rendered at startup from a tracked template holding `{{flag}}`.
 
 #### 4. Write the in-app reference doc
 
@@ -105,10 +107,11 @@ Do **not** put step-by-step exploitation, payloads, screenshots or the flag valu
 
 Tests keep the vulnerability exploitable so nobody accidentally patches it:
 
-- `tests/helpers/flags.ts` — add your flag value to the `FLAGS` map (required, even if no test consumes it yet)
 - `tests/unit/` — helpers you introduced (hashing, token derivation, filters)
 - `tests/api/<slug>.test.ts` — the exploitation scenario against the API
 - `cypress/e2e/<slug>.cy.ts` — the full flow through the UI, when the exploit is browser-driven
+
+Assert on `getFlag("your-vulnerability")` in Jest and on the `getFlag` task in Cypress: the tests derive the flags the server does, as long as both run with the same `CTF_KEY` or the same `DATABASE_URL`.
 
 Assert the **vulnerable** behaviour. A test that asserts the secure behaviour will pass the day someone accidentally fixes the challenge, which defeats the point.
 

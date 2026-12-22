@@ -1,5 +1,5 @@
 import { apiRequest, BASE_URL } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 /**
  * The RCE itself is never fired in CI. This suite checks that the running
@@ -39,12 +39,12 @@ describe("React 19 RCE (CVE-2025-55182) – react2shell", () => {
     ).toBe(500);
   });
 
-  it("POST /api/flags/verify returns valid: true for OSS{r3act2sh3ll}", async () => {
+  it("POST /api/flags/verify returns valid: true for the react2shell flag", async () => {
     const { status, data } = await apiRequest<{ valid: boolean }>(
       "/api/flags/verify",
       {
         method: "POST",
-        body: JSON.stringify({ flag: FLAGS.REACT2SHELL }),
+        body: JSON.stringify({ flag: getFlag("react2shell") }),
       }
     );
 

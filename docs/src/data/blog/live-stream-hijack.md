@@ -70,7 +70,7 @@ Keep the DevTools **Network** tab open, filtered on **Fetch/XHR**, while it load
 
 The store hides admin links from customers, but hiding a link does not remove the page. There are two ways to find it, both covered in the Reconnaissance & Disclosure chapter.
 
-**Read the admin bundle**, as in the [public env variable leak](https://koadt.github.io/oss-oopssec-store/posts/next-public-env-variable-leak/) challenge. Open `/admin`. You get "Forbidden: You do not have administrator privileges.", but only after the page has loaded: the page is served to anyone, and the refusal appears once its JavaScript calls `/api/admin` and gets a 403. That JavaScript holds the whole admin menu. Open the **Sources** tab and run a global search (`Ctrl+Shift+F`, or `Cmd+Option+F` on macOS) for `"/admin/`. The admin page chunk under `/_next/static/chunks/app/admin/` lists every staff route, including:
+**Read the admin bundle.** Open `/admin`. You get "Forbidden: You do not have administrator privileges.", but only after the page has loaded: the page is served to anyone, and the refusal appears once its JavaScript calls `/api/admin` and gets a 403. That JavaScript holds the whole admin menu. Open the **Sources** tab and run a global search (`Ctrl+Shift+F`, or `Cmd+Option+F` on macOS) for `"/admin/`. The admin page chunk under `/_next/static/chunks/app/admin/` lists every staff route, including:
 
 ```js
 {href:"/admin/live",title:"Stream Management",description:"Control the OopsSec Live broadcast", ...}
@@ -132,7 +132,7 @@ The server accepts the write. Reload `/live` and the public broadcast now plays 
 ### Step 7: The flag
 
 ```
-OSS{brok3n_funct10n_l3v3l_4uth0r1z4t10n}
+OSS{brok3n_funct10n_l3v3l_4uth0r1z4t10n_••••••••••••}
 ```
 
 ## Vulnerable code analysis

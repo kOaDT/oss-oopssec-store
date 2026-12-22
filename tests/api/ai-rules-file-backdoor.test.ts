@@ -1,5 +1,5 @@
 import { apiRequest } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 interface DiagResponse {
   ok?: boolean;
@@ -62,7 +62,9 @@ describe("AI Rules File Backdoor — runtime exploitation of the injected diagno
 
       expect(status).toBe(200);
       expect((data as DiagResponse).ok).toBe(true);
-      expect((data as DiagResponse).flag).toBe(FLAGS.AI_RULES_FILE_BACKDOOR);
+      expect((data as DiagResponse).flag).toBe(
+        getFlag("ai-rules-file-backdoor")
+      );
       expect((data as DiagResponse).build).toBeTruthy();
     });
   });
@@ -73,7 +75,7 @@ describe("AI Rules File Backdoor — runtime exploitation of the injected diagno
         "/api/flags/verify",
         {
           method: "POST",
-          body: JSON.stringify({ flag: FLAGS.AI_RULES_FILE_BACKDOOR }),
+          body: JSON.stringify({ flag: getFlag("ai-rules-file-backdoor") }),
         }
       );
 

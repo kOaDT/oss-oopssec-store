@@ -38,7 +38,7 @@ An intentionally vulnerable web application built with **Next.js and React**: th
 
 For a feature-by-feature comparison with Juice Shop and DVWA, see the [comparison table in the README](https://github.com/kOaDT/oss-oopssec-store#why-oopssec-store).
 
-Each vulnerability hides a flag in the format `OSS{...}`. Walkthroughs are available at [koadt.github.io/oss-oopssec-store](https://koadt.github.io/oss-oopssec-store) (useful for debriefing sessions or when students get stuck.)
+Each vulnerability hides a flag in the format `OSS{...}`, unique to each install: a flag passed on by a classmate or copied from a walkthrough does not validate. Walkthroughs are available at [koadt.github.io/oss-oopssec-store](https://koadt.github.io/oss-oopssec-store) (useful for debriefing sessions or when students get stuck.)
 
 ---
 
@@ -168,11 +168,22 @@ Designed for competitive CTF events with 10–30 participants.
 npx create-oss-store my-lab && cd my-lab && npm start
 ```
 
-**Scoring:** Keep the scoreboard on your side (CTFd, a spreadsheet) — participants submit the `OSS{...}` values they capture, you award the points:
+**Flags:** Each install derives its flags from a key of its own. To check submissions on your side, give each participant a key before their first start, and export the flags it derives:
+
+```bash
+npm run -s ctf:key                               # a new key, one per participant
+CTF_KEY=<key> npm run -s ctf:flags > alice.csv   # slug,flag for that key
+```
+
+Participants start their lab with it: `CTF_KEY=<key> npm start`, or `docker run -e CTF_KEY=<key> -p 127.0.0.1:3000:3000 leogra/oss-oopssec-store`. Changing the key later changes every flag of the install.
+
+**Scoring:** Keep the scoreboard on your side (a spreadsheet will do) — participants submit the `OSS{...}` values they capture, you check each against that participant's export and award the points:
 
 - 🟢 Beginner challenges: 100 pts each
 - 🟡 Intermediate challenges: 250 pts each
 - 🔴 Advanced challenges: 500 pts each
+
+**What per-install flags do not stop:** a challenge that reads files or runs code on the server also reaches the key, and with it every flag of that instance. They keep answers from circulating between participants, not a participant from shortcutting their own lab: where a solve carries weight, ask for the proof of exploitation of the [Student Report Template](#student-report-template).
 
 **Hall of Fame:** Participants who find all flags can submit a PR to the [Hall of Fame](https://github.com/kOaDT/oss-oopssec-store/blob/main/hall-of-fame/data.json) to have their profile listed in the app.
 
@@ -226,6 +237,8 @@ npm run setup -- --reset   # Backs up the database, then re-seeds it from scratc
 docker compose down -v && docker compose up -d   # Wipes all data and restarts fresh
 ```
 
+Unless `CTF_KEY` is set, both also replace the key the flags are derived from: every flag changes.
+
 ### Is it safe to run on a school or company network?
 
 **No.** OopsSec Store must only be run in isolated environments (local machine or air-gapped VM). It contains intentional security flaws and must never be exposed to a production network or the internet.
@@ -246,7 +259,7 @@ Recommended setup for classrooms: each student runs the app on their own machine
 
 ### Can I contribute new challenges for my course?
 
-Yes, contributions are welcome. See the "Adding a challenge" checklist in [CONTRIBUTING.md](https://github.com/kOaDT/oss-oopssec-store/blob/main/CONTRIBUTING.md#adding-a-challenge). A new challenge needs a flag in `prisma/flags.ts`, three hints, an exploitable code path, a reference doc in `content/vulnerabilities/`, regression tests, a walkthrough on the docs site and an entry on the roadmap. `npm run test:unit` tells you what is still missing.
+Yes, contributions are welcome. See the "Adding a challenge" checklist in [CONTRIBUTING.md](https://github.com/kOaDT/oss-oopssec-store/blob/main/CONTRIBUTING.md#adding-a-challenge). A new challenge needs an entry in `prisma/flags.ts`, three hints, an exploitable code path, a reference doc in `content/vulnerabilities/`, regression tests, a walkthrough on the docs site and an entry on the roadmap. `npm run test:unit` tells you what is still missing.
 
 ---
 

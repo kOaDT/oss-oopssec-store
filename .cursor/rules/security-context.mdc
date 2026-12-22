@@ -17,10 +17,10 @@ alwaysApply: true
 
 A challenge spans the app, the docs site and the teaching material. The app reads its totals from the database, so nothing there breaks when a step is skipped. **Run `npm run test:unit` after each step** — `tests/unit/challenge-parity.test.ts` fails once per file still left to update, and names it. Full walkthrough in `CONTRIBUTING.md` ("Adding a challenge").
 
-1. **Add the CTF flag** to the `flags` array in `prisma/flags.ts`:
+1. **Add the challenge** to the `flags` array in `prisma/flags.ts`:
    ```typescript
    {
-     flag: "OSS{your_flag_here}",
+     tag: "your_tag_here",
      slug: "vulnerability-slug",
      markdownFile: "vulnerability-slug.md",
      walkthroughSlug: "vulnerability-writeup",
@@ -41,7 +41,7 @@ A challenge spans the app, the docs site and the teaching material. The app read
 
    ❌ **Never** put exploitation steps, payloads, screenshots or the flag value here — they belong in the walkthrough on the docs site. The parity suite fails if a flag value appears in this folder.
 
-5. **Add exploitation tests** - the flag value in `tests/helpers/flags.ts`, plus Jest/Cypress tests asserting the *vulnerable* behaviour to prevent accidental regression
+5. **Add exploitation tests** - Jest/Cypress tests asserting the *vulnerable* behaviour to prevent accidental regression, and the flag from `getFlag(slug)` (the `getFlag` task in Cypress)
 
 6. **Write the walkthrough** in `docs/src/data/blog/` - payloads, step-by-step exploitation, screenshots. The post must exist for the docs build to pass (`draft: true` is allowed)
 
@@ -54,7 +54,7 @@ A challenge spans the app, the docs site and the teaching material. The app read
 Security regression tests ensure all vulnerability chains remain exploitable:
 
 - **Jest unit tests:** `tests/unit/` — utility functions (MD5, JWT, input filters)
-- **Challenge parity:** `tests/unit/challenge-parity.test.ts` — cross-checks `prisma/flags.ts` against `content/vulnerabilities/`, `tests/helpers/flags.ts`, the roadmap, the walkthroughs and the counts in `README.md` / `EDUCATORS.md`
+- **Challenge parity:** `tests/unit/challenge-parity.test.ts` — cross-checks `prisma/flags.ts` against `content/vulnerabilities/`, the roadmap, the walkthroughs and the counts in `README.md` / `EDUCATORS.md`
 - **Jest API tests:** `tests/api/` — exploitation scenarios against API endpoints
 - **Cypress E2E tests:** `cypress/e2e/` — full exploitation workflows through the UI
 - **CI/CD:** `.github/workflows/test.yml` — runs on PRs to `main`
@@ -63,10 +63,10 @@ Any PR that accidentally hardens a vulnerability will fail CI.
 
 ## CTF Flag System
 
-- Flags format: `OSS{...}`
-- Source of truth: `prisma/flags.ts` (`flags` array + `flagHints` map), consumed by `prisma/seed.ts`
-- Stored in `Flag` model with: `flag`, `slug`, `category`, `difficulty`, `markdownFile`, optional `walkthroughSlug` / `cve` / `cwe` / `owasp`
-- Retrieved via API when vulnerabilities are exploited — always with `prisma.flag.findUnique({ where: { slug } })`, never a hardcoded string
+- Flags format: `OSS{<tag>_<suffix>}`, the suffix the first 12 hex characters of `HMAC-SHA256(key, slug)`. The key is `CTF_KEY`, or `ctf-flag.key` next to the database
+- Source of truth: `prisma/flags.ts` (`flags` array + `flagHints` map), consumed by `prisma/challenge-data.ts`
+- Stored in `Flag` model with: `slug`, `category`, `difficulty`, `markdownFile`, optional `walkthroughSlug` / `cve` / `cwe` / `owasp`. No flag value is stored
+- Handed out when vulnerabilities are exploited — always with `getFlag(slug)` from `lib/flags.ts`, never a hardcoded string
 - Categories: the `FlagCategory` enum in `prisma/schema.prisma` — INJECTION, AUTHENTICATION, AUTHORIZATION, REQUEST_FORGERY, INFORMATION_DISCLOSURE, INPUT_VALIDATION, CRYPTOGRAPHIC, REMOTE_CODE_EXECUTION, INSECURE_DESIGN, SUPPLY_CHAIN, OTHER
 - Difficulty levels: EASY, MEDIUM, HARD
 - A new category must be added in 5 places: `prisma/schema.prisma`, `lib/types/index.ts`, `lib/format.ts` (`CATEGORY_LABELS`), `app/player-dashboard/PlayerDashboardClient.tsx`, `docs/src/data/roadmap.ts`

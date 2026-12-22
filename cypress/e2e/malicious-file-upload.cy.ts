@@ -1,6 +1,12 @@
-const MALICIOUS_FILE_UPLOAD_FLAG = "OSS{m4l1c10us_f1l3_upl04d_xss}";
-
 describe("Malicious File Upload (E2E)", () => {
+  let uploadFlag: string;
+
+  before(() => {
+    cy.task<string>("getFlag", "malicious-file-upload").then((flag) => {
+      uploadFlag = flag;
+    });
+  });
+
   it("XSS triggers on product page when viewing product with uploaded malicious SVG", () => {
     cy.loginAsAdmin();
 
@@ -55,7 +61,7 @@ describe("Malicious File Upload (E2E)", () => {
         "be.visible"
       );
 
-      cy.verifyFlag(MALICIOUS_FILE_UPLOAD_FLAG);
+      cy.verifyFlag(uploadFlag);
     });
   });
 });

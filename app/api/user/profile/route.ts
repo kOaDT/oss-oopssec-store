@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getFlag } from "@/lib/flags";
 import { withAuth } from "@/lib/server-auth";
 import { logger } from "@/lib/logger";
 import { parseBody, parseFormData } from "@/lib/validation";
@@ -32,12 +33,7 @@ export const GET = withAuth(async (_request, _context, user) => {
     };
 
     if (dbUser.csrfExploited) {
-      const csrfFlag = await prisma.flag.findUnique({
-        where: { slug: "csrf-profile-takeover-chain" },
-      });
-      if (csrfFlag) {
-        response.csrfFlag = csrfFlag.flag;
-      }
+      response.csrfFlag = getFlag("csrf-profile-takeover-chain");
       await prisma.user.update({
         where: { id: user.id },
         data: { csrfExploited: false },
@@ -87,12 +83,7 @@ export const POST = withAuth(async (request: NextRequest, _context, user) => {
 
     const htmlTagPattern = /<[a-z][\s\S]*>/i;
     if (bio && htmlTagPattern.test(bio)) {
-      const xssFlag = await prisma.flag.findUnique({
-        where: { slug: "self-xss-profile-injection" },
-      });
-      if (xssFlag) {
-        response.flag = xssFlag.flag;
-      }
+      response.flag = getFlag("self-xss-profile-injection");
     }
 
     const referer = request.headers.get("referer");

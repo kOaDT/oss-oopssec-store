@@ -4,7 +4,7 @@ import {
   authHeaders,
   TEST_USERS,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 import { generateGiftCardCode } from "@/lib/gift-card";
 import Database from "better-sqlite3";
 import { getDatabaseUrl } from "@/lib/database";
@@ -216,7 +216,7 @@ describe("Insecure Randomness - Gift Card (API)", () => {
     expect(data).toHaveProperty("success", true);
     expect(data).toHaveProperty("amount", SEEDED_AMOUNT);
     expect((data as { flag?: string }).flag).toBe(
-      FLAGS.INSECURE_RANDOMNESS_GIFT_CARD
+      getFlag("insecure-randomness-gift-card")
     );
   });
 

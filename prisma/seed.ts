@@ -10,7 +10,6 @@ import { seedWishlists } from "./seeds/wishlist";
 import { seedCoupons } from "./seeds/coupons";
 import { seedStreamConfig } from "./seeds/stream-config";
 import { seedGiftCards } from "./seeds/gift-cards";
-import { seedSupplierOrders } from "./seeds/supplier-orders";
 import { seedProjectInit } from "./seeds/project-init";
 import { seedPartnerKeys } from "./seeds/partner-keys";
 
@@ -20,9 +19,7 @@ import { seedPartnerKeys } from "./seeds/partner-keys";
  * seedPartnerKeys() is the exception and takes no arguments.
  * Update the relevant module to change demo data. New rows a challenge needs
  * belong in seedChallengeData (prisma/challenge-data.ts): db:upgrade replays
- * only that function, not the full seed or the modules in prisma/seeds/.
- * Modules that read flags (wishlists, supplier orders) must run after
- * seedChallengeData.
+ * only that function and the modules it calls, not the full seed.
  */
 async function main() {
   console.log("Seeding database...");
@@ -52,8 +49,6 @@ async function main() {
   await seedStreamConfig(prisma);
 
   await seedGiftCards(prisma, alice);
-
-  await seedSupplierOrders(prisma);
 
   seedPartnerKeys();
 

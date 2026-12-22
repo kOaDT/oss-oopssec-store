@@ -9,6 +9,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # The server and the tests derive the flags from it, so both must share it.
+  # Not ffeeddccbbaa99887766554433221100: the tests use that key for an
+  # install whose flags this server must reject.
+  CTF_KEY: "0b3cd450abf32958e0d9534b8a23fd5ed37b55c0c02d65cd4862de7280ee43a2"
+
 concurrency:
   group: test-${{ github.ref }}
   cancel-in-progress: true

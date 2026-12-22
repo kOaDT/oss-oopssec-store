@@ -46,14 +46,10 @@ export async function seedWishlists(
   const existingWishlists = await prisma.wishlist.findFirst();
 
   if (!existingWishlists) {
-    const seedWishlist = async (
-      seed: WishlistSeed,
-      userId: User["id"],
-      note?: Wishlist["note"]
-    ) => {
+    const seedWishlist = async (seed: WishlistSeed, userId: User["id"]) => {
       const { productIndexes, ...data } = seed;
       const wishlist = await prisma.wishlist.create({
-        data: { ...data, userId, ...(note !== undefined ? { note } : {}) },
+        data: { ...data, userId },
       });
 
       const items = productIndexes.map((index) => ({
@@ -67,15 +63,7 @@ export async function seedWishlists(
     await seedWishlist(wishlists.alice, alice.id);
     await seedWishlist(wishlists.bob, bob.id);
 
-    const bolaFlag = await prisma.flag.findUnique({
-      where: { slug: "broken-object-level-authorization" },
-    });
-
-    await seedWishlist(
-      wishlists.admin,
-      admin.id,
-      bolaFlag?.flag ?? "OSS{brok3n_0bj3ct_l3v3l_4uth0r1z4t10n}"
-    );
+    await seedWishlist(wishlists.admin, admin.id);
 
     console.log("Created wishlists for Alice, Bob, and admin");
   } else {

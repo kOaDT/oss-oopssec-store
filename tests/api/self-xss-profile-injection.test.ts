@@ -4,7 +4,7 @@ import {
   authHeaders,
   TEST_USERS,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 const XSS_BIO = '<img src=x onerror="alert(1)">';
 const PLAIN_BIO = "Just a normal bio with no HTML.";
@@ -42,7 +42,10 @@ describe("Self-XSS Profile Injection", () => {
       });
 
       expect(status).toBe(200);
-      expect(data).toHaveProperty("flag", FLAGS.SELF_XSS_PROFILE_INJECTION);
+      expect(data).toHaveProperty(
+        "flag",
+        getFlag("self-xss-profile-injection")
+      );
     });
   });
 

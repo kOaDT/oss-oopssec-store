@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
 import os from "os";
 import path from "path";
 import { apiRequest, BASE_URL } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 import { findDroppedStashes, git, readCommittedFile } from "../helpers/git";
 
 function linksIn(listing: string): string[] {
@@ -109,7 +109,7 @@ describe("Exposed .git repository", () => {
     it("yields the flag from the stashed .env.production", () => {
       expect(
         readCommittedFile(workTree, stashes[0], ".env.production")
-      ).toContain(`INTERNAL_API_TOKEN=${FLAGS.EXPOSED_GIT_REPOSITORY}`);
+      ).toContain(`INTERNAL_API_TOKEN=${getFlag("exposed-git-repository")}`);
     });
   });
 });

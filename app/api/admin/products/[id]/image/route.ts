@@ -5,6 +5,7 @@ import { writeFile, mkdir } from "fs/promises";
 import { join } from "path";
 import { existsSync } from "fs";
 import { logger } from "@/lib/logger";
+import { getFlag } from "@/lib/flags";
 
 const ALLOWED_CONTENT_TYPES = [
   "image/jpeg",
@@ -95,15 +96,11 @@ export const POST = withAdminAuth(
       if (isSvg) {
         const content = buffer.toString("utf-8");
         if (containsMaliciousContent(content)) {
-          const flag = await prisma.flag.findUnique({
-            where: { slug: "malicious-file-upload" },
-          });
-
           return NextResponse.json({
             message: "Image uploaded successfully",
             imageUrl,
             productName: product.name,
-            flag: flag?.flag,
+            flag: getFlag("malicious-file-upload"),
           });
         }
       }

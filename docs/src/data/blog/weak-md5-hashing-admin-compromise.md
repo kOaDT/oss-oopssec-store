@@ -93,7 +93,7 @@ We land on the admin panel.
 The flag is at the top of `/admin`:
 
 ```
-OSS{w34k_md5_h4sh1ng}
+OSS{w34k_md5_h4sh1ng_••••••••••••}
 ```
 
 ![Admin panel with flag](../../assets/images/weak-md5-hashing/admin-panel-flag.webp)

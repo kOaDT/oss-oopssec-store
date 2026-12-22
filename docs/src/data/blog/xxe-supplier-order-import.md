@@ -141,12 +141,12 @@ The file contents come back in `notes`:
     "supplierId": "SUP-001",
     "orderId": "PO-XXE",
     "total": 0,
-    "notes": "# Supplier Integration API Configuration\n# Generated automatically — do not edit\n\napi_key=OSS{xml_3xt3rn4l_3nt1ty_1nj3ct10n}\nendpoint=https://suppliers.oss-store.internal/api/v2\ntimeout=30000\n"
+    "notes": "# Supplier Integration API Configuration\n# Generated automatically — do not edit\n\napi_key=OSS{xml_3xt3rn4l_3nt1ty_1nj3ct10n_••••••••••••}\nendpoint=https://suppliers.oss-store.internal/api/v2\ntimeout=30000\n"
   }
 }
 ```
 
-The flag is `OSS{xml_3xt3rn4l_3nt1ty_1nj3ct10n}`.
+The flag is `OSS{xml_3xt3rn4l_3nt1ty_1nj3ct10n_••••••••••••}`.
 
 ### Secure implementation
 

@@ -1,7 +1,6 @@
 import {
   isAccessingProtectedTable,
   isSQLInjectionAttempt,
-  stripFlagValues,
 } from "../../lib/sql-injection-detection";
 
 describe("isSQLInjectionAttempt (SQL injection heuristic)", () => {
@@ -109,24 +108,5 @@ describe("isAccessingProtectedTable (flags and hints guard)", () => {
       isAccessingProtectedTable("' UNION SELECT hintId FROM revealed_hints --")
     ).toBe(false);
     expect(isAccessingProtectedTable("x'; DROP TABLE reviews; --")).toBe(false);
-  });
-});
-
-describe("stripFlagValues (response sanitizer)", () => {
-  it("removes flag values but keeps the row's other columns", () => {
-    expect(
-      stripFlagValues([{ id: "1", leaked: "OSS{s0m3_fl4g}", name: "Bread" }])
-    ).toEqual([{ id: "1", name: "Bread" }]);
-  });
-
-  it("keeps schema enumeration readable", () => {
-    const tables = "reviews,flags,hints,internal_secrets";
-    expect(stripFlagValues([{ userAgent: tables }])).toEqual([
-      { userAgent: tables },
-    ]);
-  });
-
-  it("drops a row that carried nothing but a flag value", () => {
-    expect(stripFlagValues([{ leaked: "OSS{s0m3_fl4g}" }])).toEqual([]);
   });
 });

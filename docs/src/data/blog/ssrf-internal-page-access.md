@@ -86,7 +86,7 @@ The recap page renders the internal page's HTML instead of redirecting. The serv
 ![Support recap displaying internal page content with flag](../../assets/images/ssrf-internal-page-access/internal-page-flag.webp)
 
 ```
-OSS{s3rv3r_s1d3_r3qu3st_f0rg3ry}
+OSS{s3rv3r_s1d3_r3qu3st_f0rg3ry_••••••••••••}
 ```
 
 ## Vulnerable code analysis

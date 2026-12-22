@@ -104,7 +104,7 @@ Filter by it, and the third column of the injected row lists every table:
 users,products,carts,cart_items,orders,order_items,addresses,flags,hints,revealed_hints,reviews,support_access_tokens,found_flags,project_init,internal_secrets,visitor_logs,wishlists,wishlist_items,password_reset_tokens,supplier_orders,coupons,gift_cards,stream_config,sqlite_sequence
 ```
 
-`flags` is walled off — naming it returns `403`, and any `OSS{…}` value is stripped from the response before it leaves the server. `internal_secrets` is not.
+`flags` is walled off — naming it returns `403` — and holds no flag value anyway. `internal_secrets` is not.
 
 Its slugs are readable the same way, so there is nothing to guess. Store one more display name:
 
@@ -138,7 +138,7 @@ Filter by it on the moderation panel:
       "author": 4
     }
   ],
-  "flag": "OSS{s3c0nd_0rd3r_sql_1nj3ct10n}",
+  "flag": "OSS{s3c0nd_0rd3r_sql_1nj3ct10n_••••••••••••}",
   "message": "Internal secret exfiltrated through a stored review author! Well done!"
 }
 ```

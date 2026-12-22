@@ -11,7 +11,7 @@ tags:
   - bola
   - authorization
   - ctf
-description: A BOLA vulnerability in OopsSec Store's wishlist API lets any logged-in user read anyone else's private wishlist, including an admin one that contains the flag.
+description: A BOLA vulnerability in OopsSec Store's wishlist API lets any logged-in user read anyone else's private wishlist, including the admin's.
 ---
 
 The wishlist API on OopsSec Store authenticates users but never checks whether they actually own the wishlist they're requesting. Any logged-in user can read any wishlist by changing the ID in the URL.
@@ -42,7 +42,7 @@ OopsSec Store lets users create private wishlists. The frontend only shows you y
 
 `GET /api/wishlists/[id]` on the backend is a different story. It accepts any wishlist ID and returns the full contents. There's a 401 if you're not logged in, but no check that the wishlist is actually yours.
 
-An admin wishlist (`wl-internal-001`) has a note field containing the flag. Since there's no ownership check, any authenticated user can read it.
+Since there's no ownership check, any authenticated user can read any wishlist, the admin's internal one (`wl-internal-001`) included. The lab adds the flag to the response when the wishlist you read is not yours.
 
 ## Exploitation
 
@@ -66,7 +66,7 @@ GET /api/wishlists/wl-alice-001
 Cookie: authToken=<your-jwt-token>
 ```
 
-The response has the full wishlist: name, items, owner email, notes.
+The response has the full wishlist: name, owner email, visibility and items.
 
 ### Step 4: Spot the problem
 
@@ -91,12 +91,12 @@ const data = await res.json();
 console.log(data);
 ```
 
-It works. The API hands back the admin's internal wishlist -- items, owner email (`admin@oss.com`), and the note field with the flag.
+It works. The API hands back the admin's internal wishlist -- items and owner email (`admin@oss.com`) -- plus a `flag` field, since the wishlist is not yours.
 
 ### Step 6: The flag
 
 ```
-OSS{brok3n_0bj3ct_l3v3l_4uth0r1z4t10n}
+OSS{brok3n_0bj3ct_l3v3l_4uth0r1z4t10n_••••••••••••}
 ```
 
 ![Postman](../../assets/images/bola-wishlist-access/postman.png)

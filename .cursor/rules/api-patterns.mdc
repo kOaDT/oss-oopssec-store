@@ -70,7 +70,7 @@ const user = await prisma.user.findUnique({ where: { id } });
 ## Flag Retrieval (for vulnerability endpoints)
 
 ```typescript
-const flag = await prisma.flag.findUnique({
-  where: { slug: "vulnerability-slug" },
-});
+import { getFlag } from "@/lib/flags";
+
+const flag = getFlag("vulnerability-slug");
 ```

@@ -4,7 +4,7 @@ import {
   authHeaders,
   TEST_USERS,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 const XSS_BIO = '<img src=x onerror="alert(1)">';
 
@@ -54,7 +54,7 @@ describe("CSRF Profile Takeover Chain", () => {
       expect(status).toBe(200);
       expect(data).toHaveProperty(
         "csrfFlag",
-        FLAGS.CSRF_PROFILE_TAKEOVER_CHAIN
+        getFlag("csrf-profile-takeover-chain")
       );
     });
   });
@@ -96,7 +96,7 @@ describe("CSRF Profile Takeover Chain", () => {
       expect(status).toBe(200);
       expect(data).toHaveProperty(
         "csrfFlag",
-        FLAGS.CSRF_PROFILE_TAKEOVER_CHAIN
+        getFlag("csrf-profile-takeover-chain")
       );
     });
   });

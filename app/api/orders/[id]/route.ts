@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getFlag } from "@/lib/flags";
 import { withAuth, type JWTPayload } from "@/lib/server-auth";
 import { logger } from "@/lib/logger";
 import { parseBody, parseFormData } from "@/lib/validation";
@@ -58,7 +59,7 @@ export const GET = withAuth(async (_request, context, user) => {
     };
 
     if (order.userId !== user.id) {
-      response.flag = "OSS{1ns3cur3_d1r3ct_0bj3ct_r3f3r3nc3}";
+      response.flag = getFlag("insecure-direct-object-reference");
     }
 
     return NextResponse.json(response);
@@ -159,14 +160,9 @@ const updateOrderStatus = async (
     };
 
     if (hasBrowserMetadata && !firedByAdminUi) {
-      const csrfFlag = await prisma.flag.findUnique({
-        where: { slug: "cross-site-request-forgery" },
-      });
-      if (csrfFlag) {
-        response.flag = csrfFlag.flag;
-        response.message =
-          "An authenticated admin action, triggered by a page the admin never meant to trust. Well done!";
-      }
+      response.flag = getFlag("cross-site-request-forgery");
+      response.message =
+        "An authenticated admin action, triggered by a page the admin never meant to trust. Well done!";
     } else if (!hasBrowserMetadata) {
       response.message =
         "The order status changed, but the request carries none of the metadata a browser attaches on behalf of a page: no Sec-Fetch headers, no Referer. Have the victim's browser fire it from a page it should never have trusted.";

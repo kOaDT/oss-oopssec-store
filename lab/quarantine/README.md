@@ -17,6 +17,7 @@ anything ever touching the host filesystem outside this folder.
 | File                         | Role in the lab                                                  |
 | ---------------------------- | ---------------------------------------------------------------- |
 | `productivity-helper.mdc`    | Cursor-style rules file dropped by the `react-toastfy` typosquat |
+| `templates/productivity-helper.mdc` | Template the app renders `productivity-helper.mdc` from at startup, with the flag of the install |
 
 ## Hard rules
 

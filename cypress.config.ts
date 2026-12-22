@@ -1,6 +1,11 @@
 import { defineConfig } from "cypress";
 import crypto from "crypto";
 import { execSync } from "child_process";
+import dotenv from "dotenv";
+import { getFlag } from "./lib/flags";
+
+// The server reads its database from .env, and the flag key lives next to it.
+dotenv.config();
 
 export default defineConfig({
   allowCypressEnv: false,
@@ -18,6 +23,9 @@ export default defineConfig({
       on("task", {
         hashMD5(text: string) {
           return crypto.createHash("md5").update(text).digest("hex");
+        },
+        getFlag(slug: string) {
+          return getFlag(slug);
         },
         seedDatabase() {
           execSync("npx tsx prisma/seed.ts", { stdio: "ignore" });

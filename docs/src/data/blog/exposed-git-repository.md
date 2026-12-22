@@ -214,7 +214,7 @@ git cat-file -p f13df47f48671eae64d2e75a7059a16faf1a1ee1
 
 ![Flag](../../assets/images/exposed-git-repository/flag.png)
 
-The flag is `OSS{g1t_st4sh_n3v3r_f0rg3ts}`.
+The flag is `OSS{g1t_st4sh_n3v3r_f0rg3ts_••••••••••••}`.
 
 ## Vulnerability chain
 

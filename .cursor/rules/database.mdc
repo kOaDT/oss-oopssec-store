@@ -57,7 +57,7 @@ Flags and hints live in `prisma/flags.ts`, the single source of truth for the CT
 export const flags: ChallengeFlag[] = [
   // ...
   {
-    flag: "OSS{example_flag}",
+    tag: "example_tag", // the flag is OSS{<tag>_<suffix>}, the suffix derived per install
     slug: "vulnerability-slug",
     markdownFile: "vulnerability-slug.md",
     walkthroughSlug: "vulnerability-writeup",

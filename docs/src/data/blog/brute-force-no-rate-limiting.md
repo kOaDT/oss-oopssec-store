@@ -132,7 +132,7 @@ Log in at `/login`:
 A toast notification pops up with the flag:
 
 ```
-OSS{brut3_f0rc3_n0_r4t3_l1m1t}
+OSS{brut3_f0rc3_n0_r4t3_l1m1t_••••••••••••}
 ```
 
 ![Flag displayed after successful login](../../assets/images/brute-force-no-rate-limiting/flag.png)

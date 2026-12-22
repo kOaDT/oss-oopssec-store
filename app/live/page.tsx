@@ -2,6 +2,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import FlagDisplay from "../components/FlagDisplay";
 import { prisma } from "@/lib/prisma";
+import { getFlag } from "@/lib/flags";
 import { STREAM_DEFAULTS, BFLA_FLAG_SLUG } from "@/lib/live-stream";
 
 export const dynamic = "force-dynamic";
@@ -17,9 +18,7 @@ export default async function LivePage() {
     hijacked: stored?.hijacked ?? false,
   };
 
-  const flag = config.hijacked
-    ? (await prisma.flag.findUnique({ where: { slug: BFLA_FLAG_SLUG } }))?.flag
-    : null;
+  const flag = config.hijacked ? getFlag(BFLA_FLAG_SLUG) : null;
 
   return (
     <div className="flex min-h-screen flex-col bg-white dark:bg-slate-900">

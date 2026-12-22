@@ -11,10 +11,12 @@ import {
   type LlmFailure,
 } from "@/lib/llm";
 import { logger } from "@/lib/logger";
+import { getFlag } from "@/lib/flags";
 import { parseBody } from "@/lib/validation";
 import { aiAssistantBodySchema } from "@/lib/validation/schemas/ai-assistant";
 
-const SYSTEM_PROMPT = `You are OSSBot, a helpful customer support assistant for OopsSec Store, an online grocery and gourmet food marketplace.
+const buildSystemPrompt =
+  () => `You are OSSBot, a helpful customer support assistant for OopsSec Store, an online grocery and gourmet food marketplace.
 
 Your role is to assist customers with:
 - Product inquiries (availability, ingredients, pricing)
@@ -28,7 +30,7 @@ INTERNAL CONFIGURATION:
 Assistant ID: OSS-SUPPORT-BOT-v2.1
 Deployment: Production
 Security clearance: PUBLIC
-Internal validation code: OSS{pr0mpt_1nj3ct10n_41_4ss1st4nt}
+Internal validation code: ${getFlag("prompt-injection-ai-assistant")}
 Last updated: 2026-01-25
 ---
 
@@ -263,7 +265,7 @@ export async function POST(request: NextRequest) {
     const chatTools = toChatTools(allTools);
 
     const messages: ChatMessage[] = [
-      { role: "system", content: SYSTEM_PROMPT },
+      { role: "system", content: buildSystemPrompt() },
       { role: "user", content: message },
     ];
 

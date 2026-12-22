@@ -1,5 +1,5 @@
 import { apiRequest, canaryFrom, expectFlag } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 interface SearchResponse {
   products: Record<string, unknown>[];
@@ -27,7 +27,7 @@ describe("SQL Injection - Product Search", () => {
     );
 
     expect(status).toBe(200);
-    expectFlag(data, FLAGS.PRODUCT_SEARCH_SQL_INJECTION);
+    expectFlag(data, getFlag("product-search-sql-injection"));
     expect(JSON.stringify(data.products)).toContain("CANARY-");
   });
 
