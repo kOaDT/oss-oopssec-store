@@ -114,6 +114,11 @@ interface SupplierOrderRow {
   notes: string | null;
 }
 
+interface WishlistRow {
+  id: string;
+  note: string | null;
+}
+
 interface HintRow {
   id: string;
   flagId: string;
@@ -150,7 +155,8 @@ const rejectUnknownColumns = (data: object) => {
 const fakeChallengeDatabase = (
   flagRows: FlagRow[],
   hintRows: HintRow[],
-  supplierOrderRows: SupplierOrderRow[] = []
+  supplierOrderRows: SupplierOrderRow[] = [],
+  wishlistRows: WishlistRow[] = []
 ) => {
   let minted = 0;
 
@@ -224,6 +230,19 @@ const fakeChallengeDatabase = (
       },
       createMany: async ({ data }: { data: SupplierOrderRow[] }) => {
         supplierOrderRows.push(...data);
+      },
+    },
+    wishlist: {
+      updateMany: async ({
+        where,
+        data,
+      }: {
+        where: { id: string };
+        data: Partial<WishlistRow>;
+      }) => {
+        const matched = wishlistRows.filter((row) => row.id === where.id);
+        matched.forEach((row) => Object.assign(row, data));
+        return { count: matched.length };
       },
     },
   };
@@ -330,6 +349,20 @@ describe("seedChallengeData", () => {
     const notes = supplierOrders.map((row) => row.notes ?? "").join("\n");
     expect(notes).toContain(FLAG_PLACEHOLDER);
     expect(notes).not.toContain("OSS{");
+  });
+
+  it("clears the static flag an older install holds in the admin wishlist note", async () => {
+    const bola = flags.find(
+      (flag) => flag.slug === "broken-object-level-authorization"
+    );
+    if (!bola) throw new Error("expected the BOLA challenge in the curriculum");
+    const wishlists: WishlistRow[] = [
+      { id: "wl-internal-001", note: `OSS{${bola.tag}}` },
+    ];
+
+    await seedChallengeData(fakeChallengeDatabase([], [], [], wishlists));
+
+    expect(wishlists).toEqual([{ id: "wl-internal-001", note: null }]);
   });
 
   it("keeps the supplier orders a player imported", async () => {

@@ -18,6 +18,8 @@ interface WishlistSeedContext {
   admin: Pick<User, "id">;
 }
 
+export const ADMIN_WISHLIST_ID = "wl-internal-001";
+
 const wishlists = {
   alice: {
     id: "wl-alice-001",
@@ -32,7 +34,7 @@ const wishlists = {
     productIndexes: [1, 5, 7, 11],
   },
   admin: {
-    id: "wl-internal-001",
+    id: ADMIN_WISHLIST_ID,
     name: "Q4 Procurement List",
     isPublic: false,
     productIndexes: [4, 9, 10, 13],
