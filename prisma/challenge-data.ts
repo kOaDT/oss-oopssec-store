@@ -2,6 +2,7 @@ import type { PrismaClient } from "../lib/generated/prisma/client";
 import { CANARY_SLUGS, generateCanaryToken } from "../lib/sql-injection-canary";
 import { flags, flagHints } from "./flags";
 import { seedSupplierOrders } from "./seeds/supplier-orders";
+import { ADMIN_WISHLIST_ID } from "./seeds/wishlist";
 
 /**
  * Rows every install must carry, safe to re-apply on a database already in use:
@@ -60,6 +61,13 @@ export const seedChallengeData = async (prisma: PrismaClient) => {
   // The partner portal orders are fixtures: replaying them is how an install
   // seeded with a static flag gets the placeholder in its notes.
   await seedSupplierOrders(prisma);
+
+  // An install seeded with a static flag holds it in this note, where a SQL
+  // injection can still read it. Nothing else writes wishlist notes.
+  await prisma.wishlist.updateMany({
+    where: { id: ADMIN_WISHLIST_ID },
+    data: { note: null },
+  });
 
   // Revoking the leaked Hub token locks its owner out, the player included:
   // replaying the challenge data hands it back.

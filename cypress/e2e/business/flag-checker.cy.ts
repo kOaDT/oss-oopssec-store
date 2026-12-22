@@ -84,13 +84,13 @@ describe("Flag checker progress (E2E)", () => {
     );
   });
 
-  it("explains that a flag from another install does not count here", () => {
+  it("explains that a flag with the right tag but another suffix does not match this install", () => {
     visitWithProgress(9);
     openChecker();
 
     // Derived from a key no test server runs with.
     submitFlag("OSS{p4th_tr4v3rs4l_4tt4ck_777d7c27a776}");
-    cy.contains("That flag comes from another install").should("be.visible");
+    cy.contains("That flag doesn't match this install").should("be.visible");
   });
 
   it("ignores an older progress response that arrives last", () => {

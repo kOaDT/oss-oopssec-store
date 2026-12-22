@@ -13,7 +13,7 @@ const REJECTION_MESSAGES: Partial<Record<string, string>> = {
   legacy:
     "That flag is from an older version of the lab. Flags are now unique to each install: capture it again here.",
   foreign:
-    "That flag comes from another install. Flags are unique to each install: capture it here.",
+    "That flag doesn't match this install. Check it for a typo: a flag from another install, or from before a reset, doesn't count here.",
 };
 
 interface FlagCheckerProps {
