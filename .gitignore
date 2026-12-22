@@ -36,6 +36,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env
+.env.local
 docker-compose.override.yml
 
 # vercel
@@ -50,6 +51,12 @@ next-env.d.ts
 prisma/dev.db
 prisma/*.db
 prisma/*.db-journal
+prisma/*.key
+
+# challenge files rendered at startup with this install's flags
+/flag.txt
+/flag-xxe.txt
+/lab/quarantine/productivity-helper.mdc
 
 # uploads
 uploads/*

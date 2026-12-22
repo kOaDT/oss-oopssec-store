@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getFlag } from "@/lib/flags";
 import { withAuth } from "@/lib/server-auth";
 import { logger } from "@/lib/logger";
 import { parseBody } from "@/lib/validation";
 import { redeemGiftCardBodySchema } from "@/lib/validation/schemas/gift-cards";
 
 const SEEDED_GIFT_CARD_ID = "gc-seeded-001";
-const INSECURE_RANDOMNESS_FLAG = "OSS{1ns3cur3_r4nd0mn3ss_g1ft_c4rd}";
 const INVALID_CODE_MESSAGE = "Invalid or already redeemed gift card code";
 const SELF_REDEEM_MESSAGE = "You cannot redeem a gift card you sent yourself";
 
@@ -83,7 +83,7 @@ export const POST = withAuth(async (request: NextRequest, _context, user) => {
     };
 
     if (match.id === SEEDED_GIFT_CARD_ID) {
-      response.flag = INSECURE_RANDOMNESS_FLAG;
+      response.flag = getFlag("insecure-randomness-gift-card");
     }
 
     return NextResponse.json(response);

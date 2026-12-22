@@ -74,6 +74,25 @@ describe("Flag checker progress (E2E)", () => {
     cy.contains(counter(10)).should("be.visible");
   });
 
+  it("explains that a static flag from an earlier version no longer counts", () => {
+    visitWithProgress(9);
+    openChecker();
+
+    submitFlag("OSS{p4th_tr4v3rs4l_4tt4ck}");
+    cy.contains("That flag is from an older version of the lab").should(
+      "be.visible"
+    );
+  });
+
+  it("explains that a flag from another install does not count here", () => {
+    visitWithProgress(9);
+    openChecker();
+
+    // Derived from a key no test server runs with.
+    submitFlag("OSS{p4th_tr4v3rs4l_4tt4ck_777d7c27a776}");
+    cy.contains("That flag comes from another install").should("be.visible");
+  });
+
   it("ignores an older progress response that arrives last", () => {
     visitWithProgress(9);
     cy.intercept(

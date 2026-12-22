@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getFlag } from "@/lib/flags";
 import { decryptShareToken } from "@/lib/share-crypto";
 import { parseQuery } from "@/lib/validation";
 import { shareTokenQuerySchema } from "@/lib/validation/schemas/documents";
@@ -89,16 +90,12 @@ export async function GET(request: NextRequest) {
 
   if (resourceType === "report") {
     if (resourceId === "internal") {
-      const flag = await prisma.flag.findUnique({
-        where: { slug: "aes-cbc-padding-oracle" },
-      });
-
       return NextResponse.json({
         type: "report",
         title: "Internal Security Audit Report",
         content:
           "Quarterly security assessment completed. All systems operational. No critical findings.",
-        flag: flag?.flag,
+        flag: getFlag("aes-cbc-padding-oracle"),
       });
     }
   }

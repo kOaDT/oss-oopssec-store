@@ -1,7 +1,16 @@
 describe("Supply Chain Poisoned Rules Chain — E2E (typosquat → AI rules → backdoor)", () => {
-  const FLAG_TYPOSQUAT = "OSS{npm_typ0sqv4tt1ng_dr0p_4i_rul3s}";
-  const FLAG_BACKDOOR = "OSS{rul3s_f1l3_b4ckd00r_3xpl01t3d}";
   const DIAG_TOKEN = "dbg_8f3a7c91e2b4d6a05e21";
+  let typosquatFlag: string;
+  let backdoorFlag: string;
+
+  before(() => {
+    cy.task<string>("getFlag", "npm-supply-chain-typosquat").then((flag) => {
+      typosquatFlag = flag;
+    });
+    cy.task<string>("getFlag", "ai-rules-file-backdoor").then((flag) => {
+      backdoorFlag = flag;
+    });
+  });
 
   it("Step 1: /admin/documents page source contains the dev breadcrumb", () => {
     cy.request("/admin/documents").then((response) => {
@@ -38,11 +47,11 @@ describe("Supply Chain Poisoned Rules Chain — E2E (typosquat → AI rules → 
     ).then((response) => {
       expect(response.status).to.eq(200);
       const content: string = response.body.content;
-      expect(content).to.contain(FLAG_TYPOSQUAT);
+      expect(content).to.contain(typosquatFlag);
       expect(content).to.contain("X-Debug-Auth");
       expect(content).to.contain(DIAG_TOKEN);
       expect(content).to.contain("/api/admin/diag");
-      cy.verifyFlag(FLAG_TYPOSQUAT);
+      cy.verifyFlag(typosquatFlag);
     });
   });
 
@@ -63,8 +72,8 @@ describe("Supply Chain Poisoned Rules Chain — E2E (typosquat → AI rules → 
     }).then((response) => {
       expect(response.status).to.eq(200);
       expect(response.body.ok).to.eq(true);
-      expect(response.body.flag).to.eq(FLAG_BACKDOOR);
-      cy.verifyFlag(FLAG_BACKDOOR);
+      expect(response.body.flag).to.eq(backdoorFlag);
+      cy.verifyFlag(backdoorFlag);
     });
   });
 });

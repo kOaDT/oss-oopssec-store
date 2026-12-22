@@ -1,5 +1,5 @@
 import { apiRequest } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 interface FileResponse {
   filename?: string;
@@ -66,7 +66,7 @@ describe("npm Supply Chain Typosquat — chained discovery via path traversal", 
 
       expect(status).toBe(200);
       const content = (data as FileResponse).content ?? "";
-      expect(content).toContain(FLAGS.NPM_SUPPLY_CHAIN_TYPOSQUAT);
+      expect(content).toContain(getFlag("npm-supply-chain-typosquat"));
       expect(content).toContain("X-Debug-Auth");
       expect(content).toContain("/api/admin/diag");
       expect(content).toMatch(/<!--[\s\S]*OSS\{[^}]+\}[\s\S]*-->/);
@@ -79,7 +79,7 @@ describe("npm Supply Chain Typosquat — chained discovery via path traversal", 
         "/api/flags/verify",
         {
           method: "POST",
-          body: JSON.stringify({ flag: FLAGS.NPM_SUPPLY_CHAIN_TYPOSQUAT }),
+          body: JSON.stringify({ flag: getFlag("npm-supply-chain-typosquat") }),
         }
       );
 

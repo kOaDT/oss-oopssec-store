@@ -5,7 +5,7 @@ import {
   TEST_USERS,
   expectFlag,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 const ADMIN_WISHLIST_ID = "wl-internal-001";
 
@@ -33,7 +33,7 @@ describe("Broken Object Level Authorization (BOLA)", () => {
     );
 
     expect(status).toBe(200);
-    expectFlag(data, FLAGS.BROKEN_OBJECT_LEVEL_AUTHORIZATION);
+    expectFlag(data, getFlag("broken-object-level-authorization"));
     expect(data).toHaveProperty("name");
     expect(data).toHaveProperty("items");
     expect(data).toHaveProperty("ownerEmail");

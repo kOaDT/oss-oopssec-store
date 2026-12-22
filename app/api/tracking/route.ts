@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getFlag } from "@/lib/flags";
 import { logger } from "@/lib/logger";
 import { parseBody } from "@/lib/validation";
 import {
   isAccessingProtectedTable,
   isSQLInjectionAttempt,
-  stripFlagValues,
 } from "@/lib/sql-injection-detection";
 import {
   hasExfiltratedCanary,
@@ -63,10 +63,8 @@ export async function POST(request: NextRequest) {
     // Scoped to the id this request generated: a rowid window would hand the
     // caller rows logged for other visitors, and with them a canary they never
     // extracted. The player reads their injection back through this row.
-    const logged = stripFlagValues(
-      await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
-        `SELECT * FROM visitor_logs WHERE id = '${id}'`
-      )
+    const logged = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
+      `SELECT * FROM visitor_logs WHERE id = '${id}'`
     );
 
     const canary = await prisma.internalSecret.findUnique({
@@ -96,14 +94,9 @@ export async function POST(request: NextRequest) {
         visitorSessionId ?? "",
       ])
     ) {
-      const flag = await prisma.flag.findUnique({
-        where: { slug: CANARY_SLUG },
-      });
-      if (flag) {
-        response.flag = flag.flag;
-        response.message =
-          "Internal secret exfiltrated through the X-Forwarded-For header! Well done!";
-      }
+      response.flag = getFlag(CANARY_SLUG);
+      response.message =
+        "Internal secret exfiltrated through the X-Forwarded-For header! Well done!";
     } else if (isSQLInjectionAttempt(ip)) {
       response.message =
         "SQL syntax detected in X-Forwarded-For." +

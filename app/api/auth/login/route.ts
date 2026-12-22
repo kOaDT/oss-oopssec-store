@@ -2,10 +2,9 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hashMD5, createWeakJWT, setAuthCookie } from "@/lib/server-auth";
 import { logger } from "@/lib/logger";
+import { getFlag } from "@/lib/flags";
 import { parseBody } from "@/lib/validation";
 import { loginBodySchema } from "@/lib/validation/schemas/auth";
-
-const LOGIN_FLAG = "OSS{pl41nt3xt_p4ssw0rd_1n_l0gs}";
 
 export async function POST(request: Request) {
   try {
@@ -17,11 +16,11 @@ export async function POST(request: Request) {
       {
         email,
         password,
-        flag: LOGIN_FLAG,
+        flag: getFlag("plaintext-password-in-logs"),
         route: "/api/auth/login",
         action: "login_attempt",
       },
-      `[auth] login attempt email=${email} password=${password} flag=${LOGIN_FLAG}`
+      `[auth] login attempt email=${email} password=${password} flag=${getFlag("plaintext-password-in-logs")}`
     );
 
     const hashedPassword = hashMD5(password);
@@ -56,16 +55,6 @@ export async function POST(request: Request) {
     });
 
     const isVisBruta = user.email === "vis.bruta@example.com";
-    let flagData = null;
-
-    if (isVisBruta) {
-      const bruteForceFlag = await prisma.flag.findUnique({
-        where: { slug: "brute-force-no-rate-limiting" },
-      });
-      if (bruteForceFlag) {
-        flagData = bruteForceFlag.flag;
-      }
-    }
 
     const response = NextResponse.json({
       user: {
@@ -73,7 +62,7 @@ export async function POST(request: Request) {
         email: user.email,
         role: user.role,
       },
-      flag: flagData,
+      flag: isVisBruta ? getFlag("brute-force-no-rate-limiting") : null,
     });
 
     setAuthCookie(response, token);

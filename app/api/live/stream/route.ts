@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getFlag } from "@/lib/flags";
 import { withAuth } from "@/lib/server-auth";
 import { logger } from "@/lib/logger";
 import {
@@ -78,10 +79,6 @@ export const POST = withAuth(async (request, _context, user) => {
 
     // A non-admin who just rewrote the public broadcast has proven the flaw.
     if (hijacked) {
-      const flag = await prisma.flag.findUnique({
-        where: { slug: BFLA_FLAG_SLUG },
-      });
-
       logger.warn(
         { userId: user.id, role: user.role, liveVideoId },
         "Live stream hijacked by non-admin user"
@@ -92,7 +89,7 @@ export const POST = withAuth(async (request, _context, user) => {
         message:
           "Broadcast updated. The public /live page now plays your video.",
         config: updated,
-        flag: flag?.flag,
+        flag: getFlag(BFLA_FLAG_SLUG),
       });
     }
 

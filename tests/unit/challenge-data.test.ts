@@ -1,6 +1,10 @@
+import { readFileSync } from "fs";
+import path from "path";
 import { seedCanaries, seedChallengeData } from "../../prisma/challenge-data";
 import { flags, flagHints } from "../../prisma/flags";
 import { CANARY_SLUGS } from "../../lib/sql-injection-canary";
+import { parseSchema } from "../../lib/prisma-schema";
+import { FLAG_PLACEHOLDER } from "../../lib/flags";
 import type { PrismaClient } from "../../lib/generated/prisma/client";
 
 interface CanaryRow {
@@ -98,10 +102,16 @@ describe("seedCanaries", () => {
 interface FlagRow {
   id: string;
   slug: string;
-  flag: string;
+  markdownFile?: string;
   cve?: string | null;
   cwe?: string | null;
   owasp?: string | null;
+}
+
+interface SupplierOrderRow {
+  id: string;
+  channel: "XML_IMPORT" | "PARTNER_PORTAL";
+  notes: string | null;
 }
 
 interface HintRow {
@@ -111,12 +121,37 @@ interface HintRow {
   content: string;
 }
 
+// Prisma throws on a field the table does not have; the fake has to as well,
+// or a curriculum-only field leaking into the upsert would pass here and break
+// every real seed.
+const flagsTable = parseSchema(
+  readFileSync(
+    path.join(__dirname, "..", "..", "prisma", "schema.prisma"),
+    "utf-8"
+  )
+).find((table) => table.table === "flags");
+if (!flagsTable)
+  throw new Error("prisma/schema.prisma declares no flags table");
+const FLAG_COLUMNS = flagsTable.columns;
+const rejectUnknownColumns = (data: object) => {
+  const unknown = Object.keys(data).filter(
+    (key) => !FLAG_COLUMNS.includes(key)
+  );
+  if (unknown.length > 0) {
+    throw new Error(`Unknown argument ${unknown.join(", ")}`);
+  }
+};
+
 /**
  * Stands in for `flags` and `hints`, the two tables `found_flags` and
  * `revealed_hints` point at: an upgrade that recreated either row instead of
  * updating it would drop the progress hanging off the old id.
  */
-const fakeChallengeDatabase = (flagRows: FlagRow[], hintRows: HintRow[]) => {
+const fakeChallengeDatabase = (
+  flagRows: FlagRow[],
+  hintRows: HintRow[],
+  supplierOrderRows: SupplierOrderRow[] = []
+) => {
   let minted = 0;
 
   const client = {
@@ -130,6 +165,8 @@ const fakeChallengeDatabase = (flagRows: FlagRow[], hintRows: HintRow[]) => {
         update: Partial<FlagRow>;
         create: Omit<FlagRow, "id">;
       }) => {
+        rejectUnknownColumns(update);
+        rejectUnknownColumns(create);
         const existing = flagRows.find((row) => row.slug === where.slug);
         if (existing) Object.assign(existing, update);
         else flagRows.push({ id: `minted-${++minted}`, ...create });
@@ -174,6 +211,21 @@ const fakeChallengeDatabase = (flagRows: FlagRow[], hintRows: HintRow[]) => {
     revokedHubToken: {
       deleteMany: async () => ({ count: 0 }),
     },
+    supplierOrder: {
+      deleteMany: async ({
+        where,
+      }: {
+        where: { channel: SupplierOrderRow["channel"] };
+      }) => {
+        const kept = supplierOrderRows.filter(
+          (row) => row.channel !== where.channel
+        );
+        supplierOrderRows.splice(0, supplierOrderRows.length, ...kept);
+      },
+      createMany: async ({ data }: { data: SupplierOrderRow[] }) => {
+        supplierOrderRows.push(...data);
+      },
+    },
   };
 
   return client as unknown as PrismaClient;
@@ -192,15 +244,28 @@ describe("seedChallengeData", () => {
     log.mockRestore();
   });
 
+  it("creates every challenge of a fresh install with columns the flags table has", async () => {
+    const flagRows: FlagRow[] = [];
+
+    await seedChallengeData(fakeChallengeDatabase(flagRows, []));
+
+    expect(flagRows.map((row) => row.slug).sort()).toEqual(
+      flags.map((flag) => flag.slug).sort()
+    );
+  });
+
   it("refreshes a flag a player already captured without changing its id", async () => {
     const flagRows: FlagRow[] = [
-      { id: "captured", slug: firstFlag.slug, flag: "OSS{stale_value}" },
+      { id: "captured", slug: firstFlag.slug, markdownFile: "stale.md" },
     ];
 
     await seedChallengeData(fakeChallengeDatabase(flagRows, []));
 
     expect(flagRows).toContainEqual(
-      expect.objectContaining({ id: "captured", flag: firstFlag.flag })
+      expect.objectContaining({
+        id: "captured",
+        markdownFile: firstFlag.markdownFile,
+      })
     );
   });
 
@@ -212,7 +277,6 @@ describe("seedChallengeData", () => {
       {
         id: "captured",
         slug: unbadged.slug,
-        flag: unbadged.flag,
         cve: "CVE-2000-0000",
       },
     ];
@@ -225,9 +289,7 @@ describe("seedChallengeData", () => {
   });
 
   it("drops a flag that left the curriculum, so progress stops counting it", async () => {
-    const flagRows: FlagRow[] = [
-      { id: "retired", slug: "retired-challenge", flag: "OSS{gone}" },
-    ];
+    const flagRows: FlagRow[] = [{ id: "retired", slug: "retired-challenge" }];
 
     await seedChallengeData(fakeChallengeDatabase(flagRows, []));
 
@@ -235,9 +297,7 @@ describe("seedChallengeData", () => {
   });
 
   it("refreshes a hint a player already revealed without changing its id", async () => {
-    const flagRows: FlagRow[] = [
-      { id: "captured", slug: firstFlag.slug, flag: firstFlag.flag },
-    ];
+    const flagRows: FlagRow[] = [{ id: "captured", slug: firstFlag.slug }];
     const hintRows: HintRow[] = [
       { id: "revealed", flagId: "captured", level: 1, content: "stale hint" },
     ];
@@ -254,5 +314,34 @@ describe("seedChallengeData", () => {
         content: flagHints[firstFlag.slug][0],
       },
     ]);
+  });
+
+  it("swaps the static flag an older install holds in a partner order note for the placeholder", async () => {
+    const supplierOrders: SupplierOrderRow[] = [
+      {
+        id: "sup-ord-lettuce-002",
+        channel: "PARTNER_PORTAL",
+        notes: "EDI credentials rotated: OSS{jwt_4lg_c0nfus10n}",
+      },
+    ];
+
+    await seedChallengeData(fakeChallengeDatabase([], [], supplierOrders));
+
+    const notes = supplierOrders.map((row) => row.notes ?? "").join("\n");
+    expect(notes).toContain(FLAG_PLACEHOLDER);
+    expect(notes).not.toContain("OSS{");
+  });
+
+  it("keeps the supplier orders a player imported", async () => {
+    const imported: SupplierOrderRow = {
+      id: "imported",
+      channel: "XML_IMPORT",
+      notes: "Player payload",
+    };
+    const supplierOrders = [imported];
+
+    await seedChallengeData(fakeChallengeDatabase([], [], supplierOrders));
+
+    expect(supplierOrders).toContainEqual(imported);
   });
 });

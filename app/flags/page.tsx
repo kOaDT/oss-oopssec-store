@@ -1,6 +1,7 @@
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { prisma } from "@/lib/prisma";
+import { getFlag } from "@/lib/flags";
 import type { Flag } from "@/lib/types";
 import FlagsClient from "./FlagsClient";
 
@@ -25,7 +26,6 @@ async function getFlags(): Promise<Flag[]> {
       orderBy: { slug: "asc" },
       select: {
         id: true,
-        flag: true,
         slug: true,
         cve: true,
         cwe: true,
@@ -38,9 +38,9 @@ async function getFlags(): Promise<Flag[]> {
       },
     });
 
-    return rows.map(({ foundFlag, flag, ...rest }) => ({
+    return rows.map(({ foundFlag, ...rest }) => ({
       ...rest,
-      flag: foundFlag ? flag : null,
+      flag: foundFlag ? getFlag(rest.slug) : null,
     }));
   } catch (error) {
     console.error("Error fetching flags:", error);

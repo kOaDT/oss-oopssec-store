@@ -85,6 +85,10 @@ else
     if [ -f prisma/dev.db-journal ]; then
       mv prisma/dev.db-journal "$BACKUP-journal"
     fi
+    # The flags are derived from this key: a fresh database gets fresh flags.
+    if [ -f prisma/ctf-flag.key ]; then
+      mv prisma/ctf-flag.key "${BACKUP%.db}-ctf-flag.key"
+    fi
     echo "Existing database backed up to $BACKUP"
   fi
 

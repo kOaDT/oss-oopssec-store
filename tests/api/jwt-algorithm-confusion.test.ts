@@ -5,7 +5,7 @@ import {
   loginOrFail,
   TEST_USERS,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 interface SandboxToken {
   access_token: string;
@@ -133,7 +133,9 @@ describe("JWT Algorithm Confusion (Partner API)", () => {
       expect(status).toBe(200);
       expect(data.partnerId).toBe(SANDBOX_PARTNER_ID);
       expect(data.count).toBeGreaterThan(0);
-      expect(JSON.stringify(data)).not.toContain(FLAGS.JWT_ALGORITHM_CONFUSION);
+      expect(JSON.stringify(data)).not.toContain(
+        getFlag("jwt-algorithm-confusion")
+      );
     });
   });
 
@@ -162,7 +164,7 @@ describe("JWT Algorithm Confusion (Partner API)", () => {
       expect(data.partnerId).toBe(TARGET_PARTNER_ID);
 
       const leaked = data.orders.find((order) =>
-        order.notes?.includes(FLAGS.JWT_ALGORITHM_CONFUSION)
+        order.notes?.includes(getFlag("jwt-algorithm-confusion"))
       );
       expect(leaked).toBeDefined();
       expect(leaked!.purchaseOrderId).toMatch(/^PO-/);
@@ -220,14 +222,16 @@ describe("JWT Algorithm Confusion (Partner API)", () => {
       });
 
       expect(status).toBe(200);
-      expect(JSON.stringify(data)).not.toContain(FLAGS.JWT_ALGORITHM_CONFUSION);
+      expect(JSON.stringify(data)).not.toContain(
+        getFlag("jwt-algorithm-confusion")
+      );
     });
 
     it("is not exposed on the public partner documentation page", async () => {
       const { status, data } = await apiRequest<string>("/partners");
 
       expect(status).toBe(200);
-      expect(data).not.toContain(FLAGS.JWT_ALGORITHM_CONFUSION);
+      expect(data).not.toContain(getFlag("jwt-algorithm-confusion"));
     });
   });
 });

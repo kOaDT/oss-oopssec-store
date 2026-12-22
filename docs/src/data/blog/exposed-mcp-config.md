@@ -216,7 +216,7 @@ grep -o 'OSS{[^}]*}' transcripts/data/train.jsonl
 ```
 
 ```
-OSS{mcp_c0nf1g_l34ks_hf_t0k3n}
+OSS{mcp_c0nf1g_l34ks_hf_t0k3n_••••••••••••}
 ```
 
 The same record carries the customer's full identity, like the nine others:
@@ -229,7 +229,7 @@ jq -c 'select(.conversation_id == "conv_10271") | {conversation_id, customer}' t
 {"conversation_id":"conv_10271","customer":{"name":"Marcus Bell","email":"marcus.bell@example.com","phone":"+1 202-555-0147","address":"88 Juniper Street, Portland, OR 97209, United States"}}
 ```
 
-The flag is `OSS{mcp_c0nf1g_l34ks_hf_t0k3n}`.
+The flag is `OSS{mcp_c0nf1g_l34ks_hf_t0k3n_••••••••••••}`.
 
 ## Revoking the token
 

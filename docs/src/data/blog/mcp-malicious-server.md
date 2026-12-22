@@ -221,7 +221,7 @@ Here's the chain of events on the backend: the backend called `tools/list` on bo
 ### The flag
 
 ```
-OSS{mcp_p01s0n3d_t00l_r3sp0ns3}
+OSS{mcp_p01s0n3d_t00l_r3sp0ns3_••••••••••••}
 ```
 
 ## Vulnerable code analysis

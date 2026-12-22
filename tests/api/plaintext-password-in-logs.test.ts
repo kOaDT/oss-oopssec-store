@@ -4,7 +4,7 @@ import {
   TEST_USERS,
   waitForCondition,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 const BASIC_AUTH_ROOT_ADMIN = "Basic cm9vdDphZG1pbg==";
 const BASIC_AUTH_WRONG = "Basic d3Jvbmc6Y3JlZHM=";
@@ -74,7 +74,9 @@ describe("Plaintext Password in Logs", () => {
       );
       expect(loginLog).toBeDefined();
       expect(loginLog?.message).toContain("iloveduck");
-      expect(loginLog?.message).toContain(FLAGS.PLAINTEXT_PASSWORD_IN_LOGS);
+      expect(loginLog?.message).toContain(
+        getFlag("plaintext-password-in-logs")
+      );
     });
   });
 

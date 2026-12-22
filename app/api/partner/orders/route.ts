@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { FLAG_PLACEHOLDER, getFlag } from "@/lib/flags";
 import { readBearerToken, verifyPartnerToken } from "@/lib/partner-auth";
 
 export async function GET(request: NextRequest) {
@@ -30,7 +31,11 @@ export async function GET(request: NextRequest) {
     orders: orders.map((order) => ({
       purchaseOrderId: order.orderId,
       total: order.total,
-      notes: order.notes,
+      notes:
+        order.notes?.replaceAll(
+          FLAG_PLACEHOLDER,
+          getFlag("jwt-algorithm-confusion")
+        ) ?? null,
       createdAt: order.createdAt,
     })),
   });

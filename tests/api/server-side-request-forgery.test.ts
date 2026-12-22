@@ -1,5 +1,5 @@
 import { apiRequest, BASE_URL } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 interface SupportResponse {
   success: boolean;
@@ -31,7 +31,7 @@ describe("Server-Side Request Forgery (SSRF)", () => {
       expect(data.success).toBe(true);
       expect(data.data.screenshotContent).not.toBeNull();
       expect(data.data.screenshotContent).toContain(
-        FLAGS.SERVER_SIDE_REQUEST_FORGERY
+        getFlag("server-side-request-forgery")
       );
     });
   });

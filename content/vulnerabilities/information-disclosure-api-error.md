@@ -30,10 +30,7 @@ async function getSystemDiagnostics() {
     version: "Prisma Client v6.19.1",
   };
 
-  const flag = await prisma.flag.findUnique({
-    where: { slug: "information-disclosure-api-error" },
-  });
-  diagnostics.featureFlags = flag?.flag;
+  diagnostics.featureFlags = getFlag("information-disclosure-api-error");
 
   return diagnostics;
 }

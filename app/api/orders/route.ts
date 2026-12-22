@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getFlag } from "@/lib/flags";
 import { withAuth, withAdminAuth } from "@/lib/server-auth";
 import { generateInvoice } from "@/lib/invoice";
 import { logger } from "@/lib/logger";
@@ -82,7 +83,7 @@ export const POST = withAuth(async (request: NextRequest, _context, user) => {
         expectedTotal = calculatedTotal * (1 - coupon.discount);
 
         if (updated.usedCount > coupon.maxUses) {
-          couponRaceFlag = "OSS{r4c3_c0nd1t10n_c0up0n_4bus3}";
+          couponRaceFlag = getFlag("race-condition-coupon-abuse");
         }
       }
     }
@@ -201,7 +202,7 @@ export const POST = withAuth(async (request: NextRequest, _context, user) => {
     };
 
     if (Math.abs(total - expectedTotal) > 0.01) {
-      response.flag = "OSS{cl13nt_s1d3_pr1c3_m4n1pul4t10n}";
+      response.flag = getFlag("client-side-price-manipulation");
     }
 
     if (couponRaceFlag) {

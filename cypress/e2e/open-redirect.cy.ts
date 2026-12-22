@@ -7,6 +7,8 @@ describe("Open Redirect on Login", () => {
     cy.get("button[type=submit]").click();
 
     cy.url().should("include", "/internal/oauth/callback");
-    cy.contains("OSS{0p3n_r3d1r3ct_l0g1n_byp4ss}").should("be.visible");
+    cy.task<string>("getFlag", "open-redirect").then((flag) => {
+      cy.contains(flag).should("be.visible");
+    });
   });
 });

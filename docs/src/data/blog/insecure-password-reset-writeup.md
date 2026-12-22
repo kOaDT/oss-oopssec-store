@@ -111,7 +111,7 @@ curl -s -X POST http://localhost:3000/api/auth/reset-password \
 ```json
 {
   "message": "Your password has been reset successfully.",
-  "flag": "OSS{1ns3cur3_p4ssw0rd_r3s3t}"
+  "flag": "OSS{1ns3cur3_p4ssw0rd_r3s3t_••••••••••••}"
 }
 ```
 

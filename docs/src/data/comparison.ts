@@ -62,7 +62,10 @@ export const COMPARISON: ComparisonRow[] = [
   {
     criterion: "CTF flags",
     cells: {
-      oopssec: { status: "yes", detail: "Built in (static flags)" },
+      oopssec: {
+        status: "yes",
+        detail: "Built in, unique per install by default (`CTF_KEY`)",
+      },
       juiceShop: {
         status: "yes",
         detail: "Opt-in, per-instance flags (`CTF_KEY`); CTFd/RootTheBox/FBCTF",

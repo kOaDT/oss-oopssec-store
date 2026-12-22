@@ -102,7 +102,7 @@ Here's the trick: the internal callback page needs a specific cookie that only g
 This time the page renders. It shows an internal debug interface with OAuth provider status and the flag:
 
 ```
-OSS{0p3n_r3d1r3ct_l0g1n_byp4ss}
+OSS{0p3n_r3d1r3ct_l0g1n_byp4ss_••••••••••••}
 ```
 
 ![Flag](../../assets/images/open-redirect-login-bypass/flag.png)

@@ -128,7 +128,7 @@ Ask SQLite what it is holding, through the same nine columns:
 users,products,carts,cart_items,orders,order_items,addresses,flags,hints,revealed_hints,reviews,support_access_tokens,found_flags,project_init,internal_secrets,visitor_logs,wishlists,wishlist_items,password_reset_tokens,supplier_orders,coupons,gift_cards,stream_config,sqlite_sequence
 ```
 
-`flags` is walled off — naming it in a payload returns `403`, and any `OSS{…}` value is stripped from the response on its way out. `internal_secrets` is not:
+`flags` is walled off — naming it in a payload returns `403` — and holds no flag value anyway. `internal_secrets` is not:
 
 ```json
 {
@@ -174,7 +174,7 @@ This endpoint only looks for its own token, so ask for the `sql-injection` row:
       "userId": "4"
     }
   ],
-  "flag": "OSS{sql_1nj3ct10n_vuln3r4b1l1ty}",
+  "flag": "OSS{sql_1nj3ct10n_vuln3r4b1l1ty_••••••••••••}",
   "message": "Internal secret exfiltrated through the order search! Well done!"
 }
 ```

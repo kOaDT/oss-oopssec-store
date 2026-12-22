@@ -97,10 +97,10 @@ curl -X POST http://localhost:3000/api/auth/login \
 Back on the SIEM dashboard, the log table shows all captured log output. Search for `[auth]` or `login attempt` and you'll see something like:
 
 ```
-[auth] login attempt email=alice@example.com password=iloveduck flag=OSS{pl41nt3xt_p4ssw0rd_1n_l0gs}
+[auth] login attempt email=alice@example.com password=iloveduck flag=OSS{pl41nt3xt_p4ssw0rd_1n_l0gs_••••••••••••}
 ```
 
-The flag is `OSS{pl41nt3xt_p4ssw0rd_1n_l0gs}`.
+The flag is `OSS{pl41nt3xt_p4ssw0rd_1n_l0gs_••••••••••••}`.
 
 ![Flag](../../assets/images/plaintext-password-in-logs/flag-siem.png)
 

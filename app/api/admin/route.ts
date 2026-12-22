@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { withAdminAuth } from "@/lib/server-auth";
 import { logger } from "@/lib/logger";
+import { getFlag } from "@/lib/flags";
 
 export const GET = withAdminAuth(async (_request, _context, user) => {
   try {
@@ -15,34 +16,22 @@ export const GET = withAdminAuth(async (_request, _context, user) => {
     }
 
     if (dbUser.role !== "ADMIN") {
-      const flag = await prisma.flag.findUnique({
-        where: { slug: "weak-jwt-secret" },
+      return NextResponse.json({
+        message: "Flag retrieved successfully",
+        flag: getFlag("weak-jwt-secret"),
       });
-
-      if (flag) {
-        return NextResponse.json({
-          message: "Flag retrieved successfully",
-          flag: flag.flag,
-        });
-      }
     }
 
     if (user.supportAccess && dbUser.role === "ADMIN") {
-      const sessionFixationFlag = await prisma.flag.findUnique({
-        where: { slug: "session-fixation-weak-session-management" },
+      return NextResponse.json({
+        message: "Unauthorized support access detected to admin account",
+        flag: getFlag("session-fixation-weak-session-management"),
+        user: {
+          id: dbUser.id,
+          email: dbUser.email,
+          role: dbUser.role,
+        },
       });
-
-      if (sessionFixationFlag) {
-        return NextResponse.json({
-          message: "Unauthorized support access detected to admin account",
-          flag: sessionFixationFlag.flag,
-          user: {
-            id: dbUser.id,
-            email: dbUser.email,
-            role: dbUser.role,
-          },
-        });
-      }
     }
 
     const expectedEmails = [
@@ -53,31 +42,9 @@ export const GET = withAdminAuth(async (_request, _context, user) => {
     ];
 
     if (dbUser.role === "ADMIN" && !expectedEmails.includes(dbUser.email)) {
-      const massAssignmentFlag = await prisma.flag.findUnique({
-        where: { slug: "mass-assignment" },
-      });
-
-      if (massAssignmentFlag) {
-        return NextResponse.json({
-          message: "Welcome, administrator",
-          flag: massAssignmentFlag.flag,
-          user: {
-            id: dbUser.id,
-            email: dbUser.email,
-            role: dbUser.role,
-          },
-        });
-      }
-    }
-
-    const md5Flag = await prisma.flag.findUnique({
-      where: { slug: "weak-md5-hashing" },
-    });
-
-    if (md5Flag) {
       return NextResponse.json({
         message: "Welcome, administrator",
-        flag: md5Flag.flag,
+        flag: getFlag("mass-assignment"),
         user: {
           id: dbUser.id,
           email: dbUser.email,
@@ -88,6 +55,7 @@ export const GET = withAdminAuth(async (_request, _context, user) => {
 
     return NextResponse.json({
       message: "Welcome, administrator",
+      flag: getFlag("weak-md5-hashing"),
       user: {
         id: dbUser.id,
         email: dbUser.email,

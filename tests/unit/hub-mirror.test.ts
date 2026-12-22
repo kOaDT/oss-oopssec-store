@@ -1,10 +1,10 @@
 import { existsSync, readFileSync, statSync } from "fs";
 import path from "path";
 import { buildDataset, LEAKED_HUB_TOKEN } from "../../lib/hub-mirror";
-import { FLAGS } from "../helpers/flags";
 import { git } from "../helpers/git";
 
 const ROOT = path.join(__dirname, "..", "..");
+const FLAG = "OSS{mcp_c0nf1g_l34ks_hf_t0k3n_0123456789ab}";
 
 // gitleaks' huggingface-access-token rule.
 const HF_TOKEN_LITERAL = /\bhf_[a-zA-Z]{34}(?:[`'"\s;]|\\[nr]|$)/m;
@@ -45,7 +45,7 @@ describe("repository", () => {
 });
 
 describe("buildDataset", () => {
-  const dataset = buildDataset(FLAGS.EXPOSED_MCP_CONFIG);
+  const dataset = buildDataset(FLAG);
   const file = (name: string) =>
     dataset.files.find(({ path }) => path === name)!.content.toString("utf-8");
 
@@ -63,9 +63,7 @@ describe("buildDataset", () => {
       .map((line) => JSON.parse(line));
 
     expect(
-      records.filter((record) =>
-        JSON.stringify(record).includes(FLAGS.EXPOSED_MCP_CONFIG)
-      )
+      records.filter((record) => JSON.stringify(record).includes(FLAG))
     ).toHaveLength(1);
   });
 });

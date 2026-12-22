@@ -5,8 +5,14 @@ node_modules/
 .next/
 .git/
 .env
+.env.local
 prisma/*.db
 prisma/*.db-journal
+prisma/*.key
+# Rendered at startup from their templates, with this install's flags.
+flag.txt
+flag-xxe.txt
+lab/quarantine/productivity-helper.mdc
 uploads/
 documents/invoices/
 coverage/

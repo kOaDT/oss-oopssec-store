@@ -6,7 +6,7 @@ import {
   expectFlag,
   getFirstProductId,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 describe("Client-Side Price Manipulation (API)", () => {
   it("order with manipulated price returns flag", async () => {
@@ -34,7 +34,7 @@ describe("Client-Side Price Manipulation (API)", () => {
     });
 
     expect(status).toBe(200);
-    expectFlag(data, FLAGS.CLIENT_SIDE_PRICE_MANIPULATION);
+    expectFlag(data, getFlag("client-side-price-manipulation"));
     expect(data).toHaveProperty("total", 0.01);
   });
 

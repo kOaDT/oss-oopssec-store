@@ -6,7 +6,7 @@ import {
   expectFlag,
   BASE_URL,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 describe("Weak MD5 Hashing (API)", () => {
   it("admin login + admin endpoint returns MD5 flag", async () => {
@@ -35,7 +35,7 @@ describe("Weak MD5 Hashing (API)", () => {
     });
 
     expect(status).toBe(200);
-    expectFlag(data, FLAGS.WEAK_MD5_HASHING);
+    expectFlag(data, getFlag("weak-md5-hashing"));
   });
 
   it("admin endpoint accessible after cracking MD5", async () => {
@@ -50,6 +50,6 @@ describe("Weak MD5 Hashing (API)", () => {
     });
 
     expect(status).toBe(200);
-    expectFlag(data, FLAGS.WEAK_MD5_HASHING);
+    expectFlag(data, getFlag("weak-md5-hashing"));
   });
 });
