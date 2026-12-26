@@ -175,7 +175,7 @@ npm run -s ctf:key                               # a new key, one per participan
 CTF_KEY=<key> npm run -s ctf:flags > alice.csv   # slug,flag for that key
 ```
 
-Participants start their lab with it: `CTF_KEY=<key> npm start`, or `docker run -e CTF_KEY=<key> -p 127.0.0.1:3000:3000 leogra/oss-oopssec-store`. Changing the key later changes every flag of the install.
+Participants start their lab with it: `CTF_KEY=<key> npm start`, or `docker run -e CTF_KEY=<key> -p 127.0.0.1:3000:3000 leogra/oss-oopssec-store`. Docker Compose ignores a key set on its command line, and PowerShell and cmd do not take that syntax: there, write `CTF_KEY=<key>` to a `.env.local` file at the root of the lab, which `npm start` and `docker compose up` both read. Changing the key later changes every flag of the install.
 
 **Scoring:** Keep the scoreboard on your side (a spreadsheet will do) — participants submit the `OSS{...}` values they capture, you check each against that participant's export and award the points:
 

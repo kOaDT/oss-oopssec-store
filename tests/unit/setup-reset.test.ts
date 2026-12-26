@@ -1,6 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from "fs";
 import path from "path";
-import { PACKAGE_JSON, runSetup } from "../helpers/setup-sandbox";
+import {
+  PACKAGE_JSON,
+  removeSandboxes,
+  runSetup,
+} from "../helpers/setup-sandbox";
 
 const SUPPORTED_NODE = `v${JSON.parse(PACKAGE_JSON).engines.node.match(/\d+/)[0]}.0.0`;
 
@@ -10,6 +14,8 @@ const EXISTING_INSTALL = {
 };
 
 describe("npm run setup and the flag key", () => {
+  afterEach(removeSandboxes);
+
   it("moves the key aside with the database backup on --reset, so the new database gets new flags", () => {
     const result = runSetup({
       node: SUPPORTED_NODE,

@@ -6,6 +6,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from "fs";
 import os from "os";
@@ -26,6 +27,14 @@ interface SetupSandboxOptions {
   files?: Record<string, string>;
 }
 
+const sandboxes: string[] = [];
+
+export function removeSandboxes() {
+  for (const sandbox of sandboxes.splice(0)) {
+    rmSync(sandbox, { recursive: true, force: true });
+  }
+}
+
 // The setup script runs in a throwaway copy with node and npm stubbed on the
 // PATH, so a broken script cannot install, reset the database or start the
 // app in the working tree.
@@ -36,6 +45,7 @@ export function runSetup({
   files = {},
 }: SetupSandboxOptions) {
   const sandbox = mkdtempSync(path.join(os.tmpdir(), "setup-sandbox-"));
+  sandboxes.push(sandbox);
   mkdirSync(path.join(sandbox, "scripts"));
   copyFileSync(
     path.join(ROOT, "scripts", "setup.sh"),

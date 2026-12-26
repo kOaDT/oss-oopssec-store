@@ -1,4 +1,8 @@
-import { PACKAGE_JSON, runSetup } from "../helpers/setup-sandbox";
+import {
+  PACKAGE_JSON,
+  removeSandboxes,
+  runSetup,
+} from "../helpers/setup-sandbox";
 
 const REQUIRED_MAJOR = Number(
   JSON.parse(PACKAGE_JSON).engines.node.match(/\d+/)[0]
@@ -9,6 +13,8 @@ const withEnginesNode = (range: string) =>
   JSON.stringify({ engines: { node: range } }, null, 2);
 
 describe("npm run setup Node version guard", () => {
+  afterEach(removeSandboxes);
+
   it("refuses the major just below engines.node before touching anything", () => {
     const result = runSetup({ node: OLDER_NODE });
 
