@@ -93,6 +93,16 @@ describe("Flag checker progress (E2E)", () => {
     cy.contains("That flag doesn't match this install").should("be.visible");
   });
 
+  it("explains that a masked flag copied from a walkthrough has to be captured here", () => {
+    visitWithProgress(9);
+    openChecker();
+
+    submitFlag("OSS{p4th_tr4v3rs4l_4tt4ck_••••••••••••}");
+    cy.contains("That flag is masked, as walkthroughs show it").should(
+      "be.visible"
+    );
+  });
+
   it("ignores an older progress response that arrives last", () => {
     visitWithProgress(9);
     cy.intercept(

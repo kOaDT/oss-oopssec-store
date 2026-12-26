@@ -522,7 +522,7 @@ export const flagHints: Record<string, string[]> = {
   react2shell: [
     "Even your framework can betray you. Check the dependency tree.",
     "The project uses a React version affected by a critical CVE that allows remote code execution through the server-side rendering pipeline.",
-    "CVE-2025-55182 affects React 19.x's Flight protocol used in Server Components. The vulnerability exploits unsafe deserialization to achieve prototype pollution and then RCE. Look up the public PoC and send a crafted payload to the server's root endpoint.",
+    "CVE-2025-55182 affects React 19.x's Flight protocol used in Server Components. The vulnerability exploits unsafe deserialization to achieve prototype pollution and then RCE. Look up the public PoC and send a crafted payload to the server's root endpoint. The flag sits in an environment variable of the server process.",
   ],
   "x-forwarded-for-sql-injection": [
     "Logs eat whatever headers you feed them, and hand back what they swallowed.",

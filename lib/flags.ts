@@ -6,6 +6,8 @@ const SUFFIX_LENGTH = 12;
 const DERIVED_FLAG = new RegExp(
   `^OSS\\{([a-z0-9_]+)_([0-9a-f]{${SUFFIX_LENGTH}})\\}$`
 );
+// Walkthroughs print every flag with its suffix masked this way.
+const MASKED_FLAG = /^OSS\{([a-z0-9_]+)_•+\}$/;
 
 const tagBySlug = new Map(flags.map(({ slug, tag }) => [slug, tag]));
 const slugByTag = new Map(flags.map(({ slug, tag }) => [tag, slug]));
@@ -28,11 +30,12 @@ export function getFlag(slug: string): string {
 
 /**
  * `legacy` is the static flag of earlier versions, `foreign` a flag another
- * install derived. Telling the player either leaks nothing: tags are public.
+ * install derived, `masked` one copied from a walkthrough. Telling the player
+ * any of them leaks nothing: tags are public.
  */
 export type FlagMatch =
   | { slug: string }
-  | { reason: "legacy" | "foreign" }
+  | { reason: "legacy" | "foreign" | "masked" }
   | null;
 
 export function matchFlag(input: string): FlagMatch {
@@ -48,6 +51,11 @@ export function matchFlag(input: string): FlagMatch {
         ? { slug }
         : { reason: "foreign" };
     }
+  }
+
+  const maskedTag = MASKED_FLAG.exec(submitted)?.[1];
+  if (maskedTag !== undefined && slugByTag.has(maskedTag)) {
+    return { reason: "masked" };
   }
 
   const body = /^OSS\{(.+)\}$/.exec(submitted)?.[1];

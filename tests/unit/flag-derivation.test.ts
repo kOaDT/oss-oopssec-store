@@ -69,8 +69,20 @@ describe("flag derivation", () => {
       });
     });
 
+    it("tells a masked flag copied from a walkthrough apart", async () => {
+      const { matchFlag } = await loadFlags(INSTALL_KEY);
+
+      expect(matchFlag("OSS{p4th_tr4v3rs4l_4tt4ck_••••••••••••}")).toEqual({
+        reason: "masked",
+      });
+    });
+
     it.each([
       ["an unknown tag", "OSS{n0t_4_ch4ll3ng3_ee4500893929}"],
+      [
+        "a masked flag with an unknown tag",
+        "OSS{n0t_4_ch4ll3ng3_••••••••••••}",
+      ],
       ["an uppercase suffix", "OSS{p4th_tr4v3rs4l_4tt4ck_EE4500893929}"],
       ["a truncated suffix", "OSS{p4th_tr4v3rs4l_4tt4ck_ee45008939}"],
       ["a tag without the OSS{} wrapper", "p4th_tr4v3rs4l_4tt4ck"],

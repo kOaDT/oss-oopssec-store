@@ -11,6 +11,7 @@ import {
 } from "../../docs/src/data/comparison";
 import { CATEGORY_LABELS } from "../../lib/format";
 import { askAboutChallengeUrl } from "../../lib/discussions";
+import { matchFlag } from "../../lib/flags";
 
 /**
  * Adding a challenge means touching a dozen files across the app, the docs site
@@ -205,6 +206,39 @@ describe("content/vulnerabilities", () => {
       const content = read("content", "vulnerabilities", file);
       const leaked = FLAG_PREFIXES.filter((prefix) => content.includes(prefix));
       expect([file, leaked]).toEqual([file, []]);
+    }
+  });
+});
+
+describe("docs/src/data/blog", () => {
+  const originalKey = process.env.CTF_KEY;
+
+  // A flag with a real suffix needs a key to be told apart: a fixed one keeps
+  // the suite from creating a key file next to the database.
+  beforeAll(() => {
+    process.env.CTF_KEY = "000102030405060708090a0b0c0d0e0f";
+  });
+
+  afterAll(() => {
+    if (originalKey !== undefined) process.env.CTF_KEY = originalKey;
+    else delete process.env.CTF_KEY;
+  });
+
+  it("shows every flag masked, as the flag checker recognises a copied one", () => {
+    const posts = readdirSync(join(ROOT, "docs", "src", "data", "blog")).filter(
+      (file) => file.endsWith(".md")
+    );
+
+    for (const file of posts) {
+      const content = read("docs", "src", "data", "blog", file);
+      // Commands and payloads that merely mention the prefix are not flags.
+      for (const [shown] of content.matchAll(/OSS\{[a-z0-9_][^}\s]*\}/g)) {
+        expect([file, shown, matchFlag(shown)]).toEqual([
+          file,
+          shown,
+          { reason: "masked" },
+        ]);
+      }
     }
   });
 });
