@@ -26,8 +26,8 @@ The two AI challenges also need a local model: see the [AI assistant setup guide
 ## Getting started
 
 1. **Start the lab** with one of the commands above. The store comes up on `localhost:3000`.
-2. **Go after challenge #1**, the public env variable leak: a payment secret that Next.js bakes into the client bundle. Easy, 15–20 minutes, nothing but your browser devtools.
-3. **Stuck? Read the walkthrough.** The first one is [Reading Secrets From the Browser: The NEXT_PUBLIC\_ Trap in Next.js](/oss-oopssec-store/posts/next-public-env-variable-leak/).
+2. **Go after challenge #1**, the public env variable leak: a server-only payment secret that the checkout page hands to the browser. Easy, 15–20 minutes, nothing but your browser devtools.
+3. **Stuck? Read the walkthrough.** The first one is [Reading Secrets From the Browser: A Server-Only Variable Leaked Through Props in Next.js](/oss-oopssec-store/posts/next-public-env-variable-leak/).
 4. **Validate the flag.** Paste `OSS{...}` into the flag checker, the floating widget on every page. Your player dashboard tracks what is left.
 5. **Pick the next one.** The [roadmap](/oss-oopssec-store/roadmap) orders every challenge across chapters, with difficulty, time estimate and prerequisites.
 

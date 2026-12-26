@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getFlag } from "@/lib/flags";
 import { logger } from "@/lib/logger";
 import { parseQuery } from "@/lib/validation";
 import {
   isAccessingProtectedTable,
   isSQLInjectionAttempt,
-  stripFlagValues,
 } from "@/lib/sql-injection-detection";
 import {
   hasExfiltratedCanary,
@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
         unknown
       >[];
 
-      results = stripFlagValues(queryResults);
+      results = queryResults;
     } catch (error) {
       logger.error(
         { err: error, route: "/api/products/search" },
@@ -85,14 +85,9 @@ export async function GET(request: NextRequest) {
     };
 
     if (hasExfiltratedCanary(results, canary, [query])) {
-      const flag = await prisma.flag.findUnique({
-        where: { slug: CANARY_SLUG },
-      });
-      if (flag) {
-        response.flag = flag.flag;
-        response.message =
-          "Internal secret exfiltrated through the product search! Well done!";
-      }
+      response.flag = getFlag(CANARY_SLUG);
+      response.message =
+        "Internal secret exfiltrated through the product search! Well done!";
     } else if (isSQLInjectionAttempt(query)) {
       response.message =
         "SQL syntax detected in the search term." +

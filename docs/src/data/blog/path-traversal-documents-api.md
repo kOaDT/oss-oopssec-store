@@ -78,11 +78,11 @@ The response contains the file content:
 ```json
 {
   "filename": "../flag.txt",
-  "content": "OSS{p4th_tr4v3rs4l_4tt4ck}"
+  "content": "Oopsie!\nOSS{p4th_tr4v3rs4l_4tt4ck_••••••••••••}"
 }
 ```
 
-The flag is `OSS{p4th_tr4v3rs4l_4tt4ck}`.
+The flag is `OSS{p4th_tr4v3rs4l_4tt4ck_••••••••••••}`.
 
 ### Additional targets
 

@@ -1,14 +1,7 @@
-import { prisma } from "@/lib/prisma";
+import { getFlag } from "@/lib/flags";
 import FlagDisplay from "@/app/components/FlagDisplay";
 
 export const dynamic = "force-dynamic";
-
-async function getFlag() {
-  const flag = await prisma.flag.findUnique({
-    where: { slug: "middleware-authorization-bypass" },
-  });
-  return flag;
-}
 
 function formatUptime(seconds: number): string {
   const days = Math.floor(seconds / 86400);
@@ -18,7 +11,7 @@ function formatUptime(seconds: number): string {
 }
 
 export default async function InternalStatusPage() {
-  const flag = await getFlag();
+  const flag = getFlag("middleware-authorization-bypass");
   const uptime = process.uptime();
 
   const diagnostics = {
@@ -108,14 +101,12 @@ export default async function InternalStatusPage() {
           </div>
         </div>
 
-        {flag && (
-          <FlagDisplay
-            flag={flag.flag}
-            title="Internal Validation Token"
-            description="Used for automated health check verification. Do not share externally."
-            variant="compact"
-          />
-        )}
+        <FlagDisplay
+          flag={flag}
+          title="Internal Validation Token"
+          description="Used for automated health check verification. Do not share externally."
+          variant="compact"
+        />
       </div>
     </div>
   );

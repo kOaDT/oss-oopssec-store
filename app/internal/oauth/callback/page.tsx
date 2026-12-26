@@ -1,17 +1,10 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { getFlag } from "@/lib/flags";
 import { decodeWeakJWT } from "@/lib/server-auth";
 import Header from "@/app/components/Header";
 import Footer from "@/app/components/Footer";
 import FlagDisplay from "@/app/components/FlagDisplay";
-
-async function getFlag() {
-  const flag = await prisma.flag.findUnique({
-    where: { slug: "open-redirect" },
-  });
-  return flag;
-}
 
 export default async function OAuthCallbackPage() {
   const cookieStore = await cookies();
@@ -22,7 +15,7 @@ export default async function OAuthCallbackPage() {
     redirect("/");
   }
 
-  const flag = await getFlag();
+  const flag = getFlag("open-redirect");
 
   return (
     <div className="flex min-h-screen flex-col bg-white dark:bg-slate-900">
@@ -74,11 +67,9 @@ export default async function OAuthCallbackPage() {
                   </div>
                 </div>
               </div>
-              {flag && (
-                <div className="mt-8">
-                  <FlagDisplay flag={flag.flag} title="Open Redirect Flag" />
-                </div>
-              )}
+              <div className="mt-8">
+                <FlagDisplay flag={flag} title="Open Redirect Flag" />
+              </div>
             </div>
           </div>
         </section>

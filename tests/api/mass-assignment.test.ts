@@ -5,7 +5,7 @@ import {
   expectFlag,
   extractAuthTokenFromHeaders,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 describe("Mass Assignment (API)", () => {
   it("signup with role ADMIN creates admin account", async () => {
@@ -57,7 +57,7 @@ describe("Mass Assignment (API)", () => {
     });
 
     expect(status).toBe(200);
-    expectFlag(data, FLAGS.MASS_ASSIGNMENT);
+    expectFlag(data, getFlag("mass-assignment"));
   });
 
   it("normal signup without role creates CUSTOMER", async () => {

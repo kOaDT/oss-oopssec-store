@@ -3,9 +3,11 @@ export async function register() {
     await import("./instrumentation.node");
     const { assertDatabaseIsCurrent } = await import("./lib/schema-guard");
     const { resolveLlmConfig } = await import("./lib/llm");
+    const { exposeFlags } = await import("./lib/flag-channels");
 
     try {
       resolveLlmConfig();
+      exposeFlags();
       await assertDatabaseIsCurrent();
     } catch (error) {
       // A rejected register() leaves Next listening and answering every request

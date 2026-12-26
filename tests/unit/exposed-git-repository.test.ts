@@ -6,10 +6,9 @@ import {
   hashObject,
   HEAD_COMMIT,
 } from "../../lib/exposed-git-repository";
-import { FLAGS } from "../helpers/flags";
 import { findDroppedStashes, git, readCommittedFile } from "../helpers/git";
 
-const FLAG = FLAGS.EXPOSED_GIT_REPOSITORY;
+const FLAG = "OSS{g1t_st4sh_n3v3r_f0rg3ts_0123456789ab}";
 
 describe("hashObject", () => {
   it("hashes a blob the way git hash-object does", () => {

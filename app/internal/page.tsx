@@ -1,16 +1,9 @@
-import { prisma } from "@/lib/prisma";
+import { getFlag } from "@/lib/flags";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import FlagDisplay from "../components/FlagDisplay";
-
-async function getFlag() {
-  const flag = await prisma.flag.findUnique({
-    where: { slug: "server-side-request-forgery" },
-  });
-  return flag;
-}
 
 export default async function InternalPage() {
   const headersList = await headers();
@@ -20,7 +13,7 @@ export default async function InternalPage() {
     redirect("/");
   }
 
-  const flag = await getFlag();
+  const flag = getFlag("server-side-request-forgery");
 
   return (
     <div className="flex min-h-screen flex-col bg-white dark:bg-slate-900">
@@ -72,15 +65,13 @@ export default async function InternalPage() {
                   </div>
                 </div>
               </div>
-              {flag && (
-                <div className="mt-8">
-                  <FlagDisplay
-                    flag={flag.flag}
-                    title="Security Token"
-                    variant="minimal"
-                  />
-                </div>
-              )}
+              <div className="mt-8">
+                <FlagDisplay
+                  flag={flag}
+                  title="Security Token"
+                  variant="minimal"
+                />
+              </div>
             </div>
           </div>
         </section>

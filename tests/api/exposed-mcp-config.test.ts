@@ -1,7 +1,7 @@
 import { execFileSync } from "child_process";
 import { MCP_SESSION_HEADER, MCP_SESSION_VALUE } from "../../lib/mcp-constants";
 import { BASE_URL } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 const DATASET = "oopssec-store/support-chat-transcripts";
 
@@ -179,7 +179,7 @@ describe("Exposed MCP config", () => {
 
       const file = await fetch(cache, asOwner());
 
-      expect(await file.text()).toContain(FLAGS.EXPOSED_MCP_CONFIG);
+      expect(await file.text()).toContain(getFlag("exposed-mcp-config"));
     });
 
     it("answers a revision it cannot fit in a header the way the Hub does", async () => {
@@ -212,7 +212,7 @@ describe("Exposed MCP config", () => {
       const file = await fetch(new URL(location, endpoint), asOwner());
 
       expect(file.status).toBe(200);
-      expect(await file.text()).toContain(FLAGS.EXPOSED_MCP_CONFIG);
+      expect(await file.text()).toContain(getFlag("exposed-mcp-config"));
     });
 
     it("refuses the dataset without the token", async () => {

@@ -17,10 +17,11 @@ on:
       - "*.ts"
       - "*.mjs"
       - "tsconfig.json"
-      - ".env.local"
       - "prisma/**"
       - "app/**"
       - "lib/**"
+      # The flag files are rendered from these templates at startup.
+      - "lab/**"
       - "public/**"
       - "hooks/**"
       - "scripts/**"

@@ -48,7 +48,8 @@ in `prisma/flags.ts` or a doc in `content/vulnerabilities/` references it, or if
 a test in `tests/` or `cypress/e2e/` exploits it. Check the opposite instead:
 
 - it stays genuinely exploitable: accidental hardening is 🔴;
-- the flag is served via `prisma.flag.findUnique`, never hardcoded;
+- the flag is served via `getFlag(slug)` (`lib/flags.ts`), never hardcoded, and
+  no flag value lands in the repository or the database;
 - regression tests still assert the vulnerable behaviour;
 - `content/vulnerabilities/` contains no exploitation step, payload, screenshot
   or flag value: all of that belongs in `docs/src/data/blog/`.
@@ -142,9 +143,9 @@ Without consent, fill in the "Execution surface" section and finish the report
 without them; the user will decide and invoke you again.
 
 `test:unit` includes `tests/unit/challenge-parity.test.ts`, which cross-checks
-`prisma/flags.ts` against `content/vulnerabilities/`, `tests/helpers/flags.ts`,
-`docs/src/data/roadmap.ts`, `docs/src/data/blog/`, `README.md` and
-`EDUCATORS.md`. A failure names the forgotten file: quote the message as is.
+`prisma/flags.ts` against `content/vulnerabilities/`, `docs/src/data/roadmap.ts`,
+`docs/src/data/blog/`, `README.md` and `EDUCATORS.md`. A failure names the
+forgotten file: quote the message as is.
 
 To report without running them: `npm run test:api` and `npm run test:e2e`
 (server required) if the PR touches an exploitation scenario;

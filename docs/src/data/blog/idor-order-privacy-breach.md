@@ -79,7 +79,7 @@ It loads. You're now looking at another customer's name, email, delivery address
 The flag sits at the top of the order confirmation page:
 
 ```
-OSS{1ns3cur3_d1r3ct_0bj3ct_r3f3r3nc3}
+OSS{1ns3cur3_d1r3ct_0bj3ct_r3f3r3nc3_••••••••••••}
 ```
 
 ## Vulnerable code analysis

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { withAdminAuth } from "@/lib/server-auth";
 import { logger } from "@/lib/logger";
+import { getFlag } from "@/lib/flags";
 
 export const GET = withAdminAuth(async (_request, _context, user) => {
   try {
@@ -31,15 +32,11 @@ export const GET = withAdminAuth(async (_request, _context, user) => {
     };
 
     if (user.supportAccess) {
-      const flag = await prisma.flag.findUnique({
-        where: { slug: "session-fixation-weak-session-management" },
-      });
-
       return NextResponse.json({
         ...auditData,
         securityAlert: {
           message: "Unauthorized support access detected to admin account",
-          flag: flag?.flag || "OSS{s3ss10n_f1x4t10n_4tt4ck}",
+          flag: getFlag("session-fixation-weak-session-management"),
         },
       });
     }

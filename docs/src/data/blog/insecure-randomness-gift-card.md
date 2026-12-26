@@ -208,7 +208,7 @@ curl -s -b bob.txt -X POST http://localhost:3000/api/gift-cards/redeem \
   "success": true,
   "amount": 500,
   "balance": 500,
-  "flag": "OSS{1ns3cur3_r4nd0mn3ss_g1ft_c4rd}"
+  "flag": "OSS{1ns3cur3_r4nd0mn3ss_g1ft_c4rd_••••••••••••}"
 }
 ```
 

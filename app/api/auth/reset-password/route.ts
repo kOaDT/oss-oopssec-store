@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getFlag } from "@/lib/flags";
 import { hashMD5 } from "@/lib/server-auth";
 import { parseBody } from "@/lib/validation";
 import { resetPasswordBodySchema } from "@/lib/validation/schemas/auth";
@@ -59,13 +60,7 @@ export async function POST(request: NextRequest) {
       message: "Your password has been reset successfully.",
     };
 
-    const flag = await prisma.flag.findUnique({
-      where: { slug: "insecure-password-reset" },
-    });
-
-    if (flag) {
-      response.flag = flag.flag;
-    }
+    response.flag = getFlag("insecure-password-reset");
 
     return NextResponse.json(response);
   } catch {

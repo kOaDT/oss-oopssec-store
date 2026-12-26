@@ -4,11 +4,11 @@ import { withAdminAuth } from "@/lib/server-auth";
 import Database from "better-sqlite3";
 import { getDatabaseUrl } from "@/lib/database";
 import { logger } from "@/lib/logger";
+import { getFlag } from "@/lib/flags";
 import { parseQuery } from "@/lib/validation";
 import {
   isAccessingProtectedTable,
   isSQLInjectionAttempt,
-  stripFlagValues,
 } from "@/lib/sql-injection-detection";
 import {
   hasExfiltratedCanary,
@@ -84,7 +84,7 @@ export const GET = withAdminAuth(
           db.close();
         }
 
-        reviews = stripFlagValues(queryResults);
+        reviews = queryResults;
       } else {
         const safeReviews = await prisma.review.findMany({
           include: {
@@ -147,14 +147,9 @@ export const GET = withAdminAuth(
 
         if (hasExfiltratedCanary(reviews, canary, supplied)) {
           if (storedReviews.length > 0) {
-            const flag = await prisma.flag.findUnique({
-              where: { slug: CANARY_SLUG },
-            });
-            if (flag) {
-              response.flag = flag.flag;
-              response.message =
-                "Internal secret exfiltrated through a stored review author! Well done!";
-            }
+            response.flag = getFlag(CANARY_SLUG);
+            response.message =
+              "Internal secret exfiltrated through a stored review author! Well done!";
           } else {
             response.message =
               "The canary came back, but no review was ever posted under that author. A second-order injection has to reach the panel from the database, not from the query string.";

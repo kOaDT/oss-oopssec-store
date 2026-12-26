@@ -1,6 +1,14 @@
-const CLIENT_SIDE_PRICE_FLAG = "OSS{cl13nt_s1d3_pr1c3_m4n1pul4t10n}";
-
 describe("Client-Side Price Manipulation (E2E)", () => {
+  let priceFlag: string;
+
+  before(() => {
+    cy.task<string>("getFlag", "client-side-price-manipulation").then(
+      (flag) => {
+        priceFlag = flag;
+      }
+    );
+  });
+
   it("intercept checkout request and modify price returns flag", () => {
     cy.request("GET", "/api/products").then((response) => {
       expect(response.status).to.eq(200);
@@ -26,10 +34,7 @@ describe("Client-Side Price Manipulation (E2E)", () => {
 
       cy.wait("@createOrder").then((interception) => {
         expect(interception.response?.statusCode).to.eq(200);
-        expect(interception.response?.body).to.have.property(
-          "flag",
-          CLIENT_SIDE_PRICE_FLAG
-        );
+        expect(interception.response?.body).to.have.property("flag", priceFlag);
       });
     });
   });

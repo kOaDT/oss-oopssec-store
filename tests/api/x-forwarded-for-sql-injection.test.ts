@@ -1,5 +1,5 @@
 import { apiRequest, canaryFrom, expectFlag } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 interface TrackingResponse {
   success: boolean;
@@ -29,7 +29,7 @@ describe("SQL Injection - X-Forwarded-For", () => {
     );
 
     expect(status).toBe(200);
-    expectFlag(data, FLAGS.X_FORWARDED_FOR_SQL_INJECTION);
+    expectFlag(data, getFlag("x-forwarded-for-sql-injection"));
     expect(JSON.stringify(data.logged)).toContain("CANARY-");
   });
 
@@ -129,15 +129,5 @@ describe("SQL Injection - X-Forwarded-For", () => {
     expect(data.logged[0].sessionId).toBe(payload);
     expect(JSON.stringify(data.logged)).not.toContain("CANARY-");
     expect(data).not.toHaveProperty("flag");
-  });
-
-  it("keeps the flags table out of a response driven by the sessionId", async () => {
-    const { status, data } = await track(
-      undefined,
-      "x'||(SELECT group_concat(replace(flag,'OSS{','~')) FROM flags)||'"
-    );
-
-    expect(status).toBe(200);
-    expect(JSON.stringify(data.logged)).not.toMatch(/~[a-z0-9_]+}/);
   });
 });

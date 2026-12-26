@@ -36,16 +36,16 @@ app/
 └── [pages]/                # Next.js pages
 
 content/vulnerabilities/    # In-app reference docs (concept + fix, no exploit details)
-lib/                        # Utilities (api, auth, prisma, types)
+lib/                        # Utilities (api, auth, prisma, types, flags)
 prisma/                     # Schema, flags.ts (CTF flags + hints), seed.ts
+lab/flag-files/             # Templates of the flag files rendered at startup
 uploads/                    # User-uploaded files (served via /api/uploads/)
 docs/                       # Astro walkthrough site (step-by-step exploits, screenshots)
 hall-of-fame/data.json      # Hall of Fame entries (community-driven via PRs)
 tests/                      # Jest unit and API exploitation tests
 ├── unit/                   # Unit tests (MD5, JWT, input filters, challenge parity)
 ├── api/                    # API exploitation scenario tests
-├── helpers/api.ts          # Shared test helpers (login, auth, assertions)
-└── helpers/flags.ts        # Every flag value, mirrored from prisma/flags.ts
+└── helpers/api.ts          # Shared test helpers (login, auth, assertions)
 cypress/                    # Cypress E2E exploitation workflow tests
 ├── e2e/                    # E2E spec files
 └── support/commands.ts     # Custom commands (login, verifyFlag)
@@ -129,12 +129,12 @@ A challenge spans the app, the docs site and the teaching material. The app deri
 
 Full walkthrough in `CONTRIBUTING.md` ("Adding a challenge"). In order:
 
-1. Add the flag to the `flags` array in `prisma/flags.ts` (`OSS{...}` format, kebab-case `slug`, `markdownFile`, `walkthroughSlug`, `category`, `difficulty`, optional `cve` / `cwe` / `owasp`).
+1. Add the challenge to the `flags` array in `prisma/flags.ts` (`tag`, the readable part of its flag: lowercase letters, digits and underscores, unique; kebab-case `slug`, `markdownFile`, `walkthroughSlug`, `category`, `difficulty`, optional `cve` / `cwe` / `owasp`).
 2. Add exactly 3 hints in the `flagHints` map of the same file, keyed by slug, levels 1→3 from vague to near-solution.
-3. Implement the vulnerable path and make it reachable from the UI. Seed any supporting data in `seedChallengeData` (`prisma/challenge-data.ts`), so `npm run db:upgrade` carries it to installs already in use; run `npm run db:generate && npm run db:push` after a schema change. Return the flag via `prisma.flag.findUnique`, never a hardcoded string.
+3. Implement the vulnerable path and make it reachable from the UI. Seed any supporting data in `seedChallengeData` (`prisma/challenge-data.ts`), so `npm run db:upgrade` carries it to installs already in use; run `npm run db:generate && npm run db:push` after a schema change. Return the flag via `getFlag(slug)` (`lib/flags.ts`), never a hardcoded string. A flag leaked through a file or an environment variable goes through `exposeFlags` (`lib/flag-channels.ts`), the file rendered from a tracked template holding `{{flag}}`.
 4. Create the in-app reference doc in `content/vulnerabilities/` — overview, why dangerous, vulnerable code, secure implementation, references. **No exploitation steps, payloads, or flag value** (the parity suite rejects a flag value in this folder).
-5. Add regression tests asserting the _vulnerable_ behaviour: the flag value in `tests/helpers/flags.ts`, an exploitation scenario in `tests/api/`, a UI flow in `cypress/e2e/` when relevant.
-6. Add the walkthrough in `docs/src/data/blog/` (Astro site) — this is where exploit details, payloads and screenshots belong. The post must exist for the docs build to pass; an unfinished one can ship as `draft: true`.
+5. Add regression tests asserting the _vulnerable_ behaviour: an exploitation scenario in `tests/api/` that asserts on `getFlag(slug)`, a UI flow in `cypress/e2e/` when relevant (the `getFlag` task).
+6. Add the walkthrough in `docs/src/data/blog/` (Astro site) — this is where exploit details, payloads and screenshots belong. Show its flag masked, `OSS{<tag>_••••••••••••}` (the parity suite checks it). The post must exist for the docs build to pass; an unfinished one can ship as `draft: true`.
 7. Add the challenge to the right chapter of `docs/src/data/roadmap.ts`, with `slug`, `difficulty`, `category` and `walkthroughSlug` matching the flag. Inserting in the middle renumbers the curriculum — re-check every `prerequisites` array.
 8. Update `README.md` (challenge count in the feature list and the comparison table) and `EDUCATORS.md` (intro count, OWASP grid, catalog table, total estimated time, syllabus plans).
 
@@ -142,9 +142,12 @@ Special cases: a new `FlagCategory` must be added to `prisma/schema.prisma`, `li
 
 ### CTF Flag System
 
-- Format: `OSS{...}`
+- Format: `OSS{<tag>_<suffix>}`. The suffix is the first 12 hex characters of `HMAC-SHA256(key, slug)`: `getFlag(slug)` derives it on demand, and no flag value is stored in the database or tracked in the repository
+- Key: `CTF_KEY` when set (hex, at least 32 characters; `npm run ctf:key` generates one), otherwise `ctf-flag.key` next to the database, created on first start. A database reset replaces that file, so every flag changes
+- Verification: `matchFlag` in `/api/flags/verify` tells apart a flag of this install, an older static flag (`legacy`), a flag of another install (`foreign`) and a masked flag copied from a walkthrough (`masked`)
+- Organizers: `CTF_KEY=<key> npm run -s ctf:flags` prints the `slug,flag` pairs of a key. It never reads the key file of the install
 - Source of truth: `prisma/flags.ts` (`flags` + `flagHints`), consumed by `prisma/challenge-data.ts`, which both `prisma/seed.ts` and `npm run db:upgrade` go through
-- Model: `Flag` with `flag`, `slug`, `category`, `difficulty`, `markdownFile`, `walkthroughSlug` (optional), `cve` (optional), `cwe` (optional), `owasp` (optional)
+- Model: `Flag` with `slug`, `category`, `difficulty`, `markdownFile`, `walkthroughSlug` (optional), `cve` (optional), `cwe` (optional), `owasp` (optional)
 - Categories: the `FlagCategory` enum — INJECTION, AUTHENTICATION, AUTHORIZATION, REQUEST_FORGERY, INFORMATION_DISCLOSURE, INPUT_VALIDATION, CRYPTOGRAPHIC, REMOTE_CODE_EXECUTION, INSECURE_DESIGN, SUPPLY_CHAIN, OTHER
 - Difficulty: EASY, MEDIUM, HARD
 - Each flag has 3 progressive hints (stored in `Hint` model, tracked by `RevealedHint`)
@@ -175,6 +178,7 @@ PARTNER_SIGNING_KEY_PATH=  # Partner API RSA key pair (default: next to the data
 LLM_BASE_URL=              # OpenAI-compatible endpoint for the AI assistant (default: http://localhost:11434/v1; Docker image: http://ollama:11434/v1)
 LLM_MODEL=                 # Model name (default: gemma4:e4b)
 LLM_API_KEY=               # Bearer token for hosted providers (default: none)
+CTF_KEY=                   # Key the flags are derived from, hex, at least 32 characters (default: ctf-flag.key next to the database, created on first start)
 ```
 
 ## Common Patterns
@@ -191,9 +195,8 @@ import { prisma } from "@/lib/prisma";
 const products = await prisma.product.findMany();
 
 // Flag Retrieval
-const flag = await prisma.flag.findUnique({
-  where: { slug: "vulnerability-slug" },
-});
+import { getFlag } from "@/lib/flags";
+const flag = getFlag("vulnerability-slug");
 
 // Client Auth Hook
 import { useAuth } from "@/hooks/useAuth";
@@ -205,8 +208,9 @@ const { user, logout } = useAuth();
 Security regression tests validate that all vulnerability chains and flags remain exploitable. Tests deliberately assert insecure behaviors — they prevent accidental hardening.
 
 - **Jest unit tests** (`tests/unit/`): Test utility functions (MD5 hashing, JWT signing, input filters)
-- **Challenge parity** (`tests/unit/challenge-parity.test.ts`): Cross-checks `prisma/flags.ts` against `content/vulnerabilities/`, `tests/helpers/flags.ts`, `docs/src/data/roadmap.ts`, `docs/src/data/blog/` and the counts in `README.md` / `EDUCATORS.md`. Fails when a challenge is half-added.
+- **Challenge parity** (`tests/unit/challenge-parity.test.ts`): Cross-checks `prisma/flags.ts` against `content/vulnerabilities/`, `docs/src/data/roadmap.ts`, `docs/src/data/blog/` and the counts in `README.md` / `EDUCATORS.md`. Fails when a challenge is half-added.
 - **Jest API tests** (`tests/api/`): Test exploitation scenarios against API endpoints. The AI assistant suites drive the chat route against an OpenAI-compatible stub: start the server with `LLM_BASE_URL=http://127.0.0.1:11435/v1 LLM_MODEL=stub LLM_API_KEY=stub-key`
+- **Flag key in tests**: API and E2E tests derive the expected flags with `getFlag`, so the server and the tests must share the key: the same `CTF_KEY`, or the same `DATABASE_URL` (and with it the key file). Both suites check it at startup and stop otherwise
 - **Cypress E2E tests** (`cypress/e2e/`): Test full exploitation workflows through the UI
 - **CI/CD** (`.github/workflows/test.yml`): Runs on PRs to `main` — 3 parallel jobs (unit, API, E2E)
 
@@ -223,7 +227,9 @@ These artifacts must never be:
 - listed as a dependency in the root `package.json`, or
 - executed by any setup script.
 
-Future malicious lab artifacts must be placed under `lab/quarantine/` (or a similarly-prefixed `lab/**` subdirectory) and listed here.
+Future malicious lab artifacts must be placed under `lab/quarantine/` (or a similarly-prefixed `lab/**` subdirectory) and listed here. `lab/flag-files/` is not one: it holds the templates of `flag.txt` and `flag-xxe.txt`, plain lab props.
+
+`lab/quarantine/productivity-helper.mdc` is rendered at startup from `lab/quarantine/templates/productivity-helper.mdc`, with the flag of the install in place of `{{flag}}`: change the template, never the output, which git ignores.
 
 ## Notes
 
