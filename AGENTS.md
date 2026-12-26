@@ -134,7 +134,7 @@ Full walkthrough in `CONTRIBUTING.md` ("Adding a challenge"). In order:
 3. Implement the vulnerable path and make it reachable from the UI. Seed any supporting data in `seedChallengeData` (`prisma/challenge-data.ts`), so `npm run db:upgrade` carries it to installs already in use; run `npm run db:generate && npm run db:push` after a schema change. Return the flag via `getFlag(slug)` (`lib/flags.ts`), never a hardcoded string. A flag leaked through a file or an environment variable goes through `exposeFlags` (`lib/flag-channels.ts`), the file rendered from a tracked template holding `{{flag}}`.
 4. Create the in-app reference doc in `content/vulnerabilities/` — overview, why dangerous, vulnerable code, secure implementation, references. **No exploitation steps, payloads, or flag value** (the parity suite rejects a flag value in this folder).
 5. Add regression tests asserting the _vulnerable_ behaviour: an exploitation scenario in `tests/api/` that asserts on `getFlag(slug)`, a UI flow in `cypress/e2e/` when relevant (the `getFlag` task).
-6. Add the walkthrough in `docs/src/data/blog/` (Astro site) — this is where exploit details, payloads and screenshots belong. The post must exist for the docs build to pass; an unfinished one can ship as `draft: true`.
+6. Add the walkthrough in `docs/src/data/blog/` (Astro site) — this is where exploit details, payloads and screenshots belong. Show its flag masked, `OSS{<tag>_••••••••••••}` (the parity suite checks it). The post must exist for the docs build to pass; an unfinished one can ship as `draft: true`.
 7. Add the challenge to the right chapter of `docs/src/data/roadmap.ts`, with `slug`, `difficulty`, `category` and `walkthroughSlug` matching the flag. Inserting in the middle renumbers the curriculum — re-check every `prerequisites` array.
 8. Update `README.md` (challenge count in the feature list and the comparison table) and `EDUCATORS.md` (intro count, OWASP grid, catalog table, total estimated time, syllabus plans).
 
@@ -144,7 +144,7 @@ Special cases: a new `FlagCategory` must be added to `prisma/schema.prisma`, `li
 
 - Format: `OSS{<tag>_<suffix>}`. The suffix is the first 12 hex characters of `HMAC-SHA256(key, slug)`: `getFlag(slug)` derives it on demand, and no flag value is stored in the database or tracked in the repository
 - Key: `CTF_KEY` when set (hex, at least 32 characters; `npm run ctf:key` generates one), otherwise `ctf-flag.key` next to the database, created on first start. A database reset replaces that file, so every flag changes
-- Verification: `matchFlag` in `/api/flags/verify` tells apart a flag of this install, an older static flag (`legacy`) and a flag of another install (`foreign`)
+- Verification: `matchFlag` in `/api/flags/verify` tells apart a flag of this install, an older static flag (`legacy`), a flag of another install (`foreign`) and a masked flag copied from a walkthrough (`masked`)
 - Organizers: `CTF_KEY=<key> npm run -s ctf:flags` prints the `slug,flag` pairs of a key. It never reads the key file of the install
 - Source of truth: `prisma/flags.ts` (`flags` + `flagHints`), consumed by `prisma/challenge-data.ts`, which both `prisma/seed.ts` and `npm run db:upgrade` go through
 - Model: `Flag` with `slug`, `category`, `difficulty`, `markdownFile`, `walkthroughSlug` (optional), `cve` (optional), `cwe` (optional), `owasp` (optional)

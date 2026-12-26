@@ -13,7 +13,6 @@ import StarCallout from "@/components/StarCallout.astro";
 import RoadmapContext from "@/components/RoadmapContext.astro";
 import HallOfFameCta from "@/components/HallOfFameCta.astro";
 import AskAboutChallenge from "@/components/AskAboutChallenge.astro";
-import FlagSuffixNote from "@/components/FlagSuffixNote.astro";
 import { getRoadmapContext } from "@/utils/getRoadmapContext";
 import { getPath } from "@/utils/getPath";
 import { slugifyStr } from "@/utils/slugify";
@@ -46,7 +45,6 @@ const {
 const { Content } = await render(post);
 
 const roadmap = getRoadmapContext(post.id);
-const showsFlag = post.body?.includes("OSS{") ?? false;
 
 let ogImageUrl: string | undefined;
 
@@ -126,7 +124,6 @@ const nextPost =
       <EditPost {hideEditPost} {post} class="max-sm:hidden" />
     </div>
     <RoadmapContext walkthroughSlug={post.id} placement="top" />
-    {showsFlag && <FlagSuffixNote />}
     <article
       id="article"
       class="app-prose mt-8 w-full max-w-app prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)"

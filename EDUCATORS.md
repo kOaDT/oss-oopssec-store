@@ -183,7 +183,7 @@ Participants start their lab with it: `CTF_KEY=<key> npm start`, or `docker run 
 - 🟡 Intermediate challenges: 250 pts each
 - 🔴 Advanced challenges: 500 pts each
 
-**What per-install flags do not stop:** a challenge that reads files or runs code on the server also reaches the key, and with it every flag of that instance. They keep answers from circulating between participants, not a participant from shortcutting their own lab: where a solve carries weight, ask for the proof of exploitation of the [Student Report Template](#student-report-template).
+**What per-install flags do not stop:** each participant holds the key of their own instance, in the `CTF_KEY` they start it with or in its key file, and that key gives every flag of the instance, through `ctf:flags` like anywhere else: no exploit needed. A challenge that reads files or runs code on the server reaches it too. Per-install flags keep answers from circulating between participants, not a participant from shortcutting their own lab: where a solve carries weight, ask for the proof of exploitation of the [Student Report Template](#student-report-template).
 
 **Hall of Fame:** Participants who find all flags can submit a PR to the [Hall of Fame](https://github.com/kOaDT/oss-oopssec-store/blob/main/hall-of-fame/data.json) to have their profile listed in the app.
 

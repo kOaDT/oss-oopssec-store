@@ -107,6 +107,11 @@ describe("POST /api/flags/verify", () => {
       "a flag another install derived",
       "OSS{p4th_tr4v3rs4l_4tt4ck_777d7c27a776}",
     ],
+    [
+      "masked",
+      "a masked flag copied from a walkthrough",
+      "OSS{p4th_tr4v3rs4l_4tt4ck_••••••••••••}",
+    ],
   ])(
     "rejects with reason %s %s, recording nothing",
     async (reason, _case, submission) => {

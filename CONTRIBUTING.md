@@ -193,7 +193,7 @@ To add one:
    - Introduction -- what the vulnerability is
    - Discovery -- how you found it
    - Exploitation -- step-by-step, with screenshots
-   - Flag retrieval -- how to grab the flag
+   - Flag retrieval -- how to grab the flag, shown as `OSS{<tag>_••••••••••••}`: its last 12 characters differ on every install
    - Remediation (optional) -- how to fix it
 7. Put screenshots in `docs/src/assets/images/[vulnerability-name]/`
 8. Preview at `http://localhost:4321`
