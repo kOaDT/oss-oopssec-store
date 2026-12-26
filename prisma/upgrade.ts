@@ -3,7 +3,7 @@ import { seedChallengeData } from "./challenge-data";
 
 /**
  * Brings an existing database up to date without replaying the full seed, which
- * recreates orders and supplier orders and would reset player progress.
+ * recreates orders and would reset player progress.
  */
 async function main() {
   console.log("Upgrading database...");

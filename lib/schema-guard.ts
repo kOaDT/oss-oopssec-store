@@ -86,6 +86,15 @@ export const assertDatabaseIsCurrent = async (): Promise<void> => {
     );
   }
 
+  // The checks above tolerate extra columns, so a database seeded with static
+  // flags passes them. It still holds those flags in seeded content, where
+  // the challenges hand out an answer the flag checker turns down.
+  if (live.get("flags")?.has("flag")) {
+    throw outOfDate(
+      "it still stores the static flags of an earlier release (flags.flag)"
+    );
+  }
+
   // `db push` creates every table, so a schema-complete but never-seeded
   // database clears the drift checks above and would serve a store with no
   // catalogue, no users and no flags. `db:upgrade` pushes the schema before it

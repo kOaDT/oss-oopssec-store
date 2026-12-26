@@ -2,6 +2,7 @@ import {
   existsSync,
   mkdtempSync,
   readFileSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from "fs";
@@ -34,6 +35,7 @@ describe("getCtfKey", () => {
       else delete process.env[name];
     }
     jest.resetModules();
+    rmSync(dataDir, { recursive: true, force: true });
   });
 
   it("generates a 256-bit key next to the database on first use, readable by its owner only", async () => {
