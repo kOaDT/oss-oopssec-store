@@ -4,6 +4,44 @@ All notable changes to OopsSec Store are documented here. This changelog follows
 
 Entries are summarized from the [GitHub release notes](https://github.com/kOaDT/oss-oopssec-store/releases) at each release.
 
+## [v3.0.0] - 2026-12-30
+
+[Release notes](https://github.com/kOaDT/oss-oopssec-store/releases/tag/v3.0.0)
+
+### Added
+
+- Organizer tools: `npm run -s ctf:key` generates a key; `CTF_KEY=<key> npm run -s ctf:flags` exports its flags as CSV.
+- The flag checker now explains when a flag is from an older version, another install, or a masked walkthrough.
+- The app and walkthrough site show a dismissible lab anniversary bar from December 17 to 23.
+
+### Changed
+
+- **Breaking:** Flags are now unique per install and v2 flags stop validating, while progress is kept: back up `prisma/dev.db` or run `docker compose cp app:/app/data ./oss-data-backup`, then upgrade a clone with `npm install && npm run db:upgrade && npm run build`, reinstall with `npx create-oss-store@3.0.0 my-lab-new` and copy the database over, or update the Docker image on the same volume. Organizers set `CTF_KEY` per instance; without it, `npm run setup -- --reset` and `npm run docker:reset` change the flags.
+- **Breaking:** `.env.local` is no longer tracked because the server sets its challenge values at startup; if you edited it, copy it elsewhere, run `git checkout -- .env.local` and `git pull`, then copy it back.
+- The Public ENV Variable challenge is reworked: its secret now leaks through server data passed to the checkout page.
+- Walkthroughs mask the end of each flag, since it differs on every install.
+- The live stream walkthrough now shows how a regular customer finds the management page and its API endpoint.
+- The roadmap shows the supply-chain challenges as a chain with their prerequisites.
+- The READMEs, package descriptions and walkthrough homepage describe the lab more accurately.
+- Dr. Allen Harper's Night School stream joins the community resources.
+- The database seed script is split into one module per data type, with unchanged seeded data.
+- Lint now fails on warnings, and existing warnings are fixed.
+- The admin pages share a single date formatting helper.
+- Docs site dependencies are updated, including Astro `7.4.14`; `satori` stays at `0.35.0` because the newer version broke generated images.
+- CI actions are updated to `actions/setup-node` `7.2.0`, `docker/github-builder` `1.22.0`, `cypress-io/github-action` `7.4.11` and `actions/upload-pages-artifact` `5.0.1`.
+
+### Fixed
+
+- `npm run setup` now stops on an unsupported Node.js version, naming the required and current versions before installing anything.
+- Hidden pages are now enumerable: `/monitoring` redirects to the SIEM console, linking the internal status page, and `/internal/oauth` returns `403`.
+- The Terms page now matches the MIT license, presenting its former "Prohibited Uses" as safety warnings.
+- The malicious file upload walkthrough has working prerequisite links again.
+
+### Security
+
+- Per-install flags protect against answers from the repository, walkthroughs, search engines, or players on other installs.
+- Anyone reading files or running code on the lab server can get every flag; for graded work, ask for proof of exploitation as well.
+
 ## [v2.26.1] - 2026-12-05
 
 [Release notes](https://github.com/kOaDT/oss-oopssec-store/releases/tag/v2.26.1)
@@ -844,6 +882,7 @@ Entries are summarized from the [GitHub release notes](https://github.com/kOaDT/
 
 - The news page no longer shows an unneeded MD5 reference.
 
+[v3.0.0]: https://github.com/kOaDT/oss-oopssec-store/compare/v2.26.1...v3.0.0
 [v2.26.1]: https://github.com/kOaDT/oss-oopssec-store/compare/v2.26.0...v2.26.1
 [v2.26.0]: https://github.com/kOaDT/oss-oopssec-store/compare/v2.25.0...v2.26.0
 [v2.25.0]: https://github.com/kOaDT/oss-oopssec-store/compare/v2.24.0...v2.25.0
