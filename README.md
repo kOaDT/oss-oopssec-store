@@ -247,8 +247,8 @@ Each install derives its flags from a key of its own, created on first start nex
 A new version usually brings new challenges, and with them tables and rows your database has never seen. Check the [changelog](CHANGELOG.md) for breaking changes, then catch up without starting over:
 
 ```bash
-npm run db:upgrade             # local clone
-docker compose up -d --build   # Docker: the entrypoint upgrades on start
+npm install && npm run db:upgrade && npm run build   # local clone
+docker compose up -d --build                         # Docker: the entrypoint upgrades on start
 ```
 
 Your orders, captured flags, users and uploads are left untouched. The app refuses to start against a database that is a schema behind, and names the command to run. To wipe everything instead and start fresh, use `npm run docker:reset` (Docker) or `npm run setup -- --reset` (npm, keeps a backup in `prisma/`). Running `npm run setup` again on an existing install asks before resetting and upgrades the database in place otherwise.

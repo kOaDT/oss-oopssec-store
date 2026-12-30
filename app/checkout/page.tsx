@@ -7,7 +7,9 @@ export const dynamic = "force-dynamic";
 export default function CheckoutPage() {
   const paymentSecret = process.env.PAYMENT_SECRET;
   if (!paymentSecret) {
-    throw new Error("PAYMENT_SECRET is not set");
+    throw new Error(
+      "PAYMENT_SECRET is not set. The server sets it on start, and `next dev` drops it when an env file changes: restart the server."
+    );
   }
 
   return (

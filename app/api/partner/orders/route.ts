@@ -31,11 +31,15 @@ export async function GET(request: NextRequest) {
     orders: orders.map((order) => ({
       purchaseOrderId: order.orderId,
       total: order.total,
+      // Only the seeded portal orders carry the flag. An admin can import an
+      // order with any notes, so an imported one is returned as written.
       notes:
-        order.notes?.replaceAll(
-          FLAG_PLACEHOLDER,
-          getFlag("jwt-algorithm-confusion")
-        ) ?? null,
+        order.channel === "PARTNER_PORTAL"
+          ? (order.notes?.replaceAll(
+              FLAG_PLACEHOLDER,
+              getFlag("jwt-algorithm-confusion")
+            ) ?? null)
+          : order.notes,
       createdAt: order.createdAt,
     })),
   });

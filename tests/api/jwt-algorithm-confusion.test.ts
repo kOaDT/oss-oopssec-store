@@ -2,10 +2,11 @@ import crypto from "crypto";
 import {
   apiRequest,
   authHeaders,
+  BASE_URL,
   loginOrFail,
   TEST_USERS,
 } from "../helpers/api";
-import { getFlag } from "../../lib/flags";
+import { FLAG_PLACEHOLDER, getFlag } from "../../lib/flags";
 
 interface SandboxToken {
   access_token: string;
@@ -225,6 +226,38 @@ describe("JWT Algorithm Confusion (Partner API)", () => {
       expect(JSON.stringify(data)).not.toContain(
         getFlag("jwt-algorithm-confusion")
       );
+    });
+
+    it("returns an order imported with the flag placeholder as written, without the flag", async () => {
+      const adminToken = await loginOrFail(
+        TEST_USERS.admin.email,
+        TEST_USERS.admin.password
+      );
+      const orderId = `PO-PLACEHOLDER-${Date.now()}`;
+
+      const imported = await fetch(
+        `${BASE_URL}/api/admin/suppliers/import-order`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "text/xml", ...authHeaders(adminToken) },
+          body: `<?xml version="1.0"?><order><supplierId>${SANDBOX_PARTNER_ID}</supplierId><orderId>${orderId}</orderId><total>1</total><notes>${FLAG_PLACEHOLDER}</notes></order>`,
+        }
+      );
+      expect(imported.status).toBe(200);
+
+      const { data: token } = await apiRequest<SandboxToken>(
+        "/api/partner/sandbox-token",
+        { method: "POST" }
+      );
+      const { status, data } = await apiRequest<PartnerOrdersResponse>(
+        "/api/partner/orders",
+        { headers: bearer(token.access_token) }
+      );
+
+      expect(status).toBe(200);
+      expect(
+        data.orders.find((order) => order.purchaseOrderId === orderId)?.notes
+      ).toBe(FLAG_PLACEHOLDER);
     });
 
     it("is not exposed on the public partner documentation page", async () => {
