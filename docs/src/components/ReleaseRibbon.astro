@@ -1,0 +1,59 @@
+---
+import Ribbon from "./Ribbon.astro";
+import { SOCIALS } from "@/constants";
+import { getLatestRelease } from "@/utils/getLatestRelease";
+
+const repoUrl = SOCIALS.find(social => social.name === "GitHub")?.href;
+if (!repoUrl) throw new Error("SOCIALS has no GitHub entry");
+
+const { version, until } = getLatestRelease();
+---
+
+<Ribbon
+  name="release"
+  label="New release"
+  dismissLabel="Dismiss release announcement"
+  actions={[
+    { href: `${repoUrl}/blob/main/CHANGELOG.md`, label: "What's new" },
+    {
+      href: `${repoUrl}/blob/main/README.md#updating-an-existing-install`,
+      label: "How to update",
+    },
+  ]}
+  data-version={version}
+  data-until={until}
+>
+  <span aria-hidden="true">🚀</span>
+  OopsSec Store <span class="release__version">{version}</span> is out
+</Ribbon>
+
+<!-- Inline so the date is read in the visitor's browser before first paint, not frozen at build time -->
+<script is:inline data-astro-rerun>
+  (function () {
+    const el = document.querySelector('[data-ribbon="release"]');
+    if (Date.now() >= Date.parse(el.dataset.until)) return;
+
+    // One ribbon at a time: the anniversary lasts a week a year.
+    const anniversary = document.querySelector('[data-ribbon="anniversary"]');
+    if (anniversary && !anniversary.hidden) return;
+
+    const key = "oss:release-dismissed-" + el.dataset.version;
+    if (localStorage.getItem(key)) return;
+
+    // Fade in on a full page load only, not on every client-side navigation.
+    if (document.readyState === "loading") el.classList.add("is-entering");
+    el.hidden = false;
+
+    el.querySelector("[data-ribbon-dismiss]").addEventListener("click", () => {
+      el.hidden = true;
+      localStorage.setItem(key, "1");
+    });
+  })();
+</script>
+
+<style>
+  .release__version {
+    font-weight: 700;
+    color: #34d399;
+  }
+</style>
