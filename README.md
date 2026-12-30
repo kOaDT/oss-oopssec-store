@@ -244,14 +244,26 @@ Each install derives its flags from a key of its own, created on first start nex
 
 ### Updating an existing install
 
-A new version usually brings new challenges, and with them tables and rows your database has never seen. Check the [changelog](CHANGELOG.md) for breaking changes, then catch up without starting over:
+A new version usually brings new challenges, and with them tables and rows your database has never seen. Check the [changelog](CHANGELOG.md) for breaking changes, and back up first: an upgraded database cannot go back to an older version. With npm, copy `prisma/dev.db` and the `ctf-flag.key` next to it; with Docker, run `docker compose cp app:/app/data ./oss-data-backup` while the lab is running. Then catch up without starting over:
 
 ```bash
 npm install && npm run db:upgrade && npm run build   # local clone
 docker compose up -d --build                         # Docker: the entrypoint upgrades on start
 ```
 
-Your orders, captured flags, users and uploads are left untouched. The app refuses to start against a database that is a schema behind, and names the command to run. To wipe everything instead and start fresh, use `npm run docker:reset` (Docker) or `npm run setup -- --reset` (npm, keeps a backup in `prisma/`). Running `npm run setup` again on an existing install asks before resetting and upgrades the database in place otherwise.
+Your orders, captured flags, users and uploads are left untouched. The app refuses to start against a database that is a schema behind, and names the command to run.
+
+An install made with `npx create-oss-store` has no Git history to pull. Install the new version next to it, copy your database and its key over, and upgrade it:
+
+```bash
+npx create-oss-store@latest my-lab-new
+cp my-lab/prisma/dev.db my-lab/prisma/ctf-flag.key my-lab-new/prisma/
+cd my-lab-new && npm run db:upgrade && npm start
+```
+
+An install older than 3.0.0 has no `ctf-flag.key` yet: copy `dev.db` alone. Copy `uploads/` as well to keep the files you uploaded.
+
+To wipe everything instead and start fresh, use `npm run docker:reset` (Docker) or `npm run setup -- --reset` (npm, keeps a backup in `prisma/`). Running `npm run setup` again on an existing install asks before resetting and upgrades the database in place otherwise.
 
 ## Hall of fame
 
