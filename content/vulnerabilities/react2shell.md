@@ -45,7 +45,7 @@ For library authors writing similar deserialization code, the general lesson is:
 
 ## References
 
-- [CVE-2025-55182 Details](https://www.cyberhub.blog/cves/CVE-2025-55182)
+- [CVE-2025-55182 Details](https://nvd.nist.gov/vuln/detail/CVE-2025-55182)
 - [React Security Advisory](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)
 - [Facebook Security Advisory](https://www.facebook.com/security/advisories/cve-2025-55182)
 - [CISA Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2025-55182)
