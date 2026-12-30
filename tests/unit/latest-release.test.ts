@@ -34,15 +34,25 @@ describe("parseLatestRelease", () => {
     const changelog =
       "# Changelog\n\n[v3.0.0]: https://example.test/compare/v2.26.1...v3.0.0\n";
     expect(() => parseLatestRelease(changelog)).toThrow(
-      'no "## [vX.Y.Z] - YYYY-MM-DD" entry'
+      'must read "## [vX.Y.Z] - YYYY-MM-DD"'
     );
   });
 
-  it("rejects an entry whose date does not exist", () => {
-    expect(() => parseLatestRelease(entry("v3.0.0", "2026-13-01"))).toThrow(
-      "invalid date"
+  it("rejects a malformed newest entry rather than announcing an older one", () => {
+    const changelog = `# Changelog\n\n## [v3.1.0-rc.1] - 2027-01-10\n\n${entry("v3.0.0", "2026-12-30")}`;
+    expect(() => parseLatestRelease(changelog)).toThrow(
+      'not "## [v3.1.0-rc.1] - 2027-01-10"'
     );
   });
+
+  it.each(["2026-13-01", "2026-02-30"])(
+    "rejects %s, a date that does not exist",
+    (date) => {
+      expect(() => parseLatestRelease(entry("v3.0.0", date))).toThrow(
+        `invalid date, ${date}`
+      );
+    }
+  );
 
   it("reads the changelog of the repository", () => {
     const changelog = readFileSync(
