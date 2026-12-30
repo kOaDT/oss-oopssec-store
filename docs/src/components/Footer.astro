@@ -2,6 +2,8 @@
 import type { HTMLAttributes } from "astro/types";
 import Socials from "./Socials.astro";
 
+const LAUNCH_YEAR = 2025;
+// Read at build time: the daily deploy moves it on in January.
 const currentYear = new Date().getFullYear();
 
 type Props = {
@@ -24,7 +26,9 @@ const { noMarginTop = false, class: className, ...attrs } = Astro.props;
   >
     <Socials />
     <div class="my-2 flex flex-col items-center whitespace-nowrap sm:flex-row">
-      <span>{currentYear}</span>
+      <span>
+        {LAUNCH_YEAR} - {currentYear}
+      </span>
       <span class="mx-2 hidden sm:inline">•</span>
       <span class="text-sm">
         Design forked from{" "}
