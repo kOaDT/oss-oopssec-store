@@ -27,7 +27,8 @@ The following are **by design** and will be closed without action:
 
 - **Every documented challenge.** The authoritative list lives in [`prisma/flags.ts`](prisma/flags.ts), with reference material in [`content/vulnerabilities/`](content/vulnerabilities/) and the [public roadmap](https://koadt.github.io/oss-oopssec-store/roadmap).
 - **Pinned vulnerable dependencies of the root app.** Some versions are frozen on purpose to reproduce published CVEs — for example `next@15.2.2` for the middleware authorization bypass (CVE-2025-29927), `react@19.2.0` for the React Server Components RCE (CVE-2025-55182), and `libxmljs2` for the XXE chain.
-- **Secrets and keys committed to the repository.** `flag.txt`, `public/xss-flag.txt`, `.env.local`, the partner signing key and the seeded credentials are lab props, not leaked material. They grant access to nothing outside a local instance.
+- **Secrets and keys committed to the repository.** The partner signing key and the seeded credentials are lab props, not leaked material. They grant access to nothing outside a local instance.
+- **Reading the flag key from inside the lab.** A challenge that reads files or runs code reaches the key the install derives its flags from (`prisma/ctf-flag.key`, or `CTF_KEY`), and with it every flag of that install. Flags are unique per install so that a walkthrough or a shared answer does not validate elsewhere; the lab does not hide them from its own vulnerabilities.
 - **Weak defaults inside the app**: MD5 hashing, unsigned or weakly signed JWTs, missing authorization checks, unrestricted uploads, verbose error output, permissive CORS.
 - **Quarantined malicious artifacts** under [`lab/quarantine/`](lab/quarantine/) and [`packages/react-toastfy/`](packages/react-toastfy/). These are inert data used by the supply-chain challenges. They are never installed, imported, executed or published. Their _existence_ is not a finding; a failure of their containment is (see below).
 - **Raw output of an automated scanner**, with no analysis of which class it belongs to. Vulnerability-by-design repositories light up every SAST/DAST tool ever written; unfiltered reports are closed as such.
@@ -47,6 +48,7 @@ Report these privately. In short: anything whose blast radius extends beyond the
 
 - Escaping the intended blast radius: container escape, code execution on the host outside the documented challenge scope, writes outside the project or container filesystem, or an exploit reaching hosts other than the player's own machine.
 - Unsafe defaults that expose the lab without the operator asking: binding to `0.0.0.0` by default, a default that makes the instance reachable from the LAN, or unsolicited outbound traffic carrying local data.
+- A flag that validates on an install other than the one it was captured on: a flag value or key tracked in the repository, baked into the Docker image, or published in the docs or the `challenges.json` feed.
 - A containment failure of the quarantined artifacts — for instance a payload landing in an auto-loaded AI-tooling path (`.cursor/rules/**`, `.claude/skills/**`, `.claude/agents/**`, `.github/copilot-instructions.md`, root `CLAUDE.md`), `react-toastfy` appearing as a real dependency of the root `package.json`, being executed by a setup script, or being published to a registry.
 
 **Project integrity**

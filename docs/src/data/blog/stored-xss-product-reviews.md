@@ -102,7 +102,7 @@ Refresh the page. The malicious review loads from the database, gets injected in
 The script fetches `/xss-flag.txt` (same-origin, no CORS issues) and pops the flag:
 
 ```
-OSS{cr0ss_s1t3_scr1pt1ng_xss}
+OSS{cr0ss_s1t3_scr1pt1ng_xss_••••••••••••}
 ```
 
 Anyone who visits this product page from now on triggers the same script.

@@ -4,6 +4,7 @@ import { logger } from "@/lib/logger";
 import { parseBody } from "@/lib/validation";
 import { verifyFlagBodySchema } from "@/lib/validation/schemas/flags";
 import { TUTORIAL_FLAG } from "@/lib/config";
+import { matchFlag } from "@/lib/flags";
 
 const isUniqueViolation = (error: unknown) =>
   typeof error === "object" &&
@@ -23,14 +24,22 @@ export async function POST(request: Request) {
       return NextResponse.json({ valid: true, tutorial: true });
     }
 
-    const matchedFlag = await prisma.flag.findFirst({
-      where: {
-        flag: flag.trim(),
-      },
+    const match = matchFlag(flag);
+    if (match === null) {
+      return NextResponse.json({ valid: false });
+    }
+    if ("reason" in match) {
+      return NextResponse.json({ valid: false, reason: match.reason });
+    }
+
+    const matchedFlag = await prisma.flag.findUnique({
+      where: { slug: match.slug },
     });
 
     if (!matchedFlag) {
-      return NextResponse.json({ valid: false });
+      throw new Error(
+        `No flags row for "${match.slug}": the database needs npm run db:upgrade`
+      );
     }
 
     const findFoundFlag = () =>

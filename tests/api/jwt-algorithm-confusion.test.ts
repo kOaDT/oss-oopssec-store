@@ -2,10 +2,11 @@ import crypto from "crypto";
 import {
   apiRequest,
   authHeaders,
+  BASE_URL,
   loginOrFail,
   TEST_USERS,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { FLAG_PLACEHOLDER, getFlag } from "../../lib/flags";
 
 interface SandboxToken {
   access_token: string;
@@ -133,7 +134,9 @@ describe("JWT Algorithm Confusion (Partner API)", () => {
       expect(status).toBe(200);
       expect(data.partnerId).toBe(SANDBOX_PARTNER_ID);
       expect(data.count).toBeGreaterThan(0);
-      expect(JSON.stringify(data)).not.toContain(FLAGS.JWT_ALGORITHM_CONFUSION);
+      expect(JSON.stringify(data)).not.toContain(
+        getFlag("jwt-algorithm-confusion")
+      );
     });
   });
 
@@ -162,7 +165,7 @@ describe("JWT Algorithm Confusion (Partner API)", () => {
       expect(data.partnerId).toBe(TARGET_PARTNER_ID);
 
       const leaked = data.orders.find((order) =>
-        order.notes?.includes(FLAGS.JWT_ALGORITHM_CONFUSION)
+        order.notes?.includes(getFlag("jwt-algorithm-confusion"))
       );
       expect(leaked).toBeDefined();
       expect(leaked!.purchaseOrderId).toMatch(/^PO-/);
@@ -220,14 +223,48 @@ describe("JWT Algorithm Confusion (Partner API)", () => {
       });
 
       expect(status).toBe(200);
-      expect(JSON.stringify(data)).not.toContain(FLAGS.JWT_ALGORITHM_CONFUSION);
+      expect(JSON.stringify(data)).not.toContain(
+        getFlag("jwt-algorithm-confusion")
+      );
+    });
+
+    it("returns an order imported with the flag placeholder as written, without the flag", async () => {
+      const adminToken = await loginOrFail(
+        TEST_USERS.admin.email,
+        TEST_USERS.admin.password
+      );
+      const orderId = `PO-PLACEHOLDER-${Date.now()}`;
+
+      const imported = await fetch(
+        `${BASE_URL}/api/admin/suppliers/import-order`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "text/xml", ...authHeaders(adminToken) },
+          body: `<?xml version="1.0"?><order><supplierId>${SANDBOX_PARTNER_ID}</supplierId><orderId>${orderId}</orderId><total>1</total><notes>${FLAG_PLACEHOLDER}</notes></order>`,
+        }
+      );
+      expect(imported.status).toBe(200);
+
+      const { data: token } = await apiRequest<SandboxToken>(
+        "/api/partner/sandbox-token",
+        { method: "POST" }
+      );
+      const { status, data } = await apiRequest<PartnerOrdersResponse>(
+        "/api/partner/orders",
+        { headers: bearer(token.access_token) }
+      );
+
+      expect(status).toBe(200);
+      expect(
+        data.orders.find((order) => order.purchaseOrderId === orderId)?.notes
+      ).toBe(FLAG_PLACEHOLDER);
     });
 
     it("is not exposed on the public partner documentation page", async () => {
       const { status, data } = await apiRequest<string>("/partners");
 
       expect(status).toBe(200);
-      expect(data).not.toContain(FLAGS.JWT_ALGORITHM_CONFUSION);
+      expect(data).not.toContain(getFlag("jwt-algorithm-confusion"));
     });
   });
 });

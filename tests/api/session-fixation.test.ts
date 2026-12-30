@@ -7,7 +7,7 @@ import {
   extractAuthTokenFromHeaders,
   BASE_URL,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 describe("Session Fixation / Weak Session Management (API)", () => {
   it("creates support token for admin email as regular user", async () => {
@@ -65,7 +65,7 @@ describe("Session Fixation / Weak Session Management (API)", () => {
     });
 
     expect(status).toBe(200);
-    expectFlag(data, FLAGS.SESSION_FIXATION);
+    expectFlag(data, getFlag("session-fixation-weak-session-management"));
   });
 
   it("support token for own email works normally", async () => {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getFlag } from "@/lib/flags";
 import { buildExposedRepository } from "@/lib/exposed-git-repository";
 
 const PUBLIC_ROOT = "/.git/";
@@ -63,16 +63,7 @@ export async function GET(
   const { path = [] } = await params;
   const relative = path.join("/");
 
-  const flag = await prisma.flag.findUnique({
-    where: { slug: "exposed-git-repository" },
-  });
-  if (!flag) {
-    throw new Error(
-      "Flag exposed-git-repository is missing: seed the database"
-    );
-  }
-
-  const repository = buildExposedRepository(flag.flag);
+  const repository = buildExposedRepository(getFlag("exposed-git-repository"));
 
   const file = repository.get(relative);
   if (file) {

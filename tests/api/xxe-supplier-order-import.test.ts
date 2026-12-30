@@ -1,7 +1,7 @@
 import path from "path";
 import { pathToFileURL } from "url";
 import { BASE_URL, loginOrFail, authHeaders, TEST_USERS } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 const ENDPOINT = "/api/admin/suppliers/import-order";
 
 function xmlPost(
@@ -51,7 +51,7 @@ describe("XXE Supplier Order Import", () => {
     const order = (data as { order?: { supplierId?: string } }).order;
     expect(order).toBeDefined();
     expect(order?.supplierId).toBeDefined();
-    expect(order?.supplierId).toContain(FLAGS.XML_EXTERNAL_ENTITY_INJECTION);
+    expect(order?.supplierId).toContain(getFlag("xxe-supplier-order-import"));
   });
 
   it("Invalid XML structure returns debug config path", async () => {

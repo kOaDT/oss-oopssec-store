@@ -8,7 +8,7 @@ import {
   createJpegFile,
   UploadResponse,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 describe("Malicious File Upload (API)", () => {
   describe("SVG with script tag returns flag", () => {
@@ -28,7 +28,7 @@ describe("Malicious File Upload (API)", () => {
       );
 
       expect(status).toBe(200);
-      expect(data).toHaveProperty("flag", FLAGS.MALICIOUS_FILE_UPLOAD_XSS);
+      expect(data).toHaveProperty("flag", getFlag("malicious-file-upload"));
     });
   });
 
@@ -49,7 +49,7 @@ describe("Malicious File Upload (API)", () => {
       );
 
       expect(status).toBe(200);
-      expectFlag(data, FLAGS.MALICIOUS_FILE_UPLOAD_XSS);
+      expectFlag(data, getFlag("malicious-file-upload"));
     });
   });
 
@@ -70,7 +70,7 @@ describe("Malicious File Upload (API)", () => {
       );
 
       expect(status).toBe(200);
-      expectFlag(data, FLAGS.MALICIOUS_FILE_UPLOAD_XSS);
+      expectFlag(data, getFlag("malicious-file-upload"));
     });
   });
 

@@ -8,7 +8,11 @@ import { api, ApiError } from "@/lib/api";
 import { getStoredUser } from "@/lib/client-auth";
 import type { CartData, UserData } from "@/lib/types";
 
-export default function CheckoutClient() {
+interface CheckoutClientProps {
+  paymentSecret: string;
+}
+
+export default function CheckoutClient({ paymentSecret }: CheckoutClientProps) {
   const [cartData, setCartData] = useState<CartData | null>(null);
   const [userData, setUserData] = useState<UserData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -115,8 +119,6 @@ export default function CheckoutClient() {
     if (!cartData || cartData.cartItems.length === 0) {
       return;
     }
-
-    const paymentSecret = process.env.NEXT_PUBLIC_PAYMENT_SECRET ?? "";
 
     setIsProcessing(true);
     try {

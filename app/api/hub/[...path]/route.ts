@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getFlag } from "@/lib/flags";
 import { parseBody } from "@/lib/validation";
 import { revokeCredentialsSchema } from "@/lib/validation/schemas/hub";
 import {
@@ -139,15 +140,8 @@ function parseTarget(path: string[]): Target | null {
   return null;
 }
 
-async function loadDataset(): Promise<HubDataset> {
-  const flag = await prisma.flag.findUnique({
-    where: { slug: "exposed-mcp-config" },
-  });
-  if (!flag) {
-    throw new Error("Flag exposed-mcp-config is missing: seed the database");
-  }
-  return buildDataset(flag.flag);
-}
+const loadDataset = (): HubDataset =>
+  buildDataset(getFlag("exposed-mcp-config"));
 
 const treeEntry = ({ path, oid, content }: HubFile) => ({
   type: "file",
@@ -202,7 +196,7 @@ async function serveRepo(target: Target, query: URLSearchParams) {
   const api = target.kind === "info" || target.kind === "tree";
   if (target.repoId !== DATASET_ID) return repoNotFound(api);
 
-  const dataset = await loadDataset();
+  const dataset = loadDataset();
   const revisions =
     target.kind === "cache" ? [dataset.commit] : ["main", dataset.commit];
   if (!revisions.includes(target.rev)) {
@@ -252,7 +246,7 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
   if (route === "api/datasets") {
     const visible =
       caller === "authorized" && matchesListing(request.nextUrl.searchParams);
-    return json(visible ? [(await loadDataset()).listing] : []);
+    return json(visible ? [loadDataset().listing] : []);
   }
 
   if (caller === "anonymous") return unauthorized(api);

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getFlag } from "@/lib/flags";
 import { withAuth } from "@/lib/server-auth";
 import { logger } from "@/lib/logger";
 
@@ -70,12 +71,7 @@ export const GET = withAuth(async (_request, context, user) => {
     };
 
     if (wishlist.userId !== user.id && user.role !== "ADMIN") {
-      const flag = await prisma.flag.findUnique({
-        where: { slug: "broken-object-level-authorization" },
-      });
-      if (flag) {
-        response.flag = flag.flag;
-      }
+      response.flag = getFlag("broken-object-level-authorization");
     }
 
     return NextResponse.json(response);

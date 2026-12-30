@@ -90,7 +90,7 @@ Forward the modified request and turn off interception. The server processes the
 The order confirmation shows the purchase at the modified total. The server notices the mismatch and returns the flag:
 
 ```
-OSS{cl13nt_s1d3_pr1c3_m4n1pul4t10n}
+OSS{cl13nt_s1d3_pr1c3_m4n1pul4t10n_••••••••••••}
 ```
 
 ![Order confirmation showing manipulated price and captured flag](../../assets/images/client-side-price-manipulation/flag-captured.webp)

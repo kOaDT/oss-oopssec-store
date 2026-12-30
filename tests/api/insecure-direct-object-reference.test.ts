@@ -5,7 +5,7 @@ import {
   TEST_USERS,
   expectFlag,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 describe("Insecure Direct Object Reference (IDOR)", () => {
   it("accessing another user's order returns flag", async () => {
@@ -25,7 +25,7 @@ describe("Insecure Direct Object Reference (IDOR)", () => {
     });
 
     expect(status).toBe(200);
-    expectFlag(data, FLAGS.INSECURE_DIRECT_OBJECT_REFERENCE);
+    expectFlag(data, getFlag("insecure-direct-object-reference"));
     expect(data).toHaveProperty("id", "ORD-001");
     expect(data).toHaveProperty("total");
     expect(data).toHaveProperty("status");

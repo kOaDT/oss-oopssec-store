@@ -2,7 +2,16 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import CheckoutClient from "./CheckoutClient";
 
+export const dynamic = "force-dynamic";
+
 export default function CheckoutPage() {
+  const paymentSecret = process.env.PAYMENT_SECRET;
+  if (!paymentSecret) {
+    throw new Error(
+      "PAYMENT_SECRET is not set. The server sets it on start, and `next dev` drops it when an env file changes: restart the server."
+    );
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-white dark:bg-slate-900">
       <Header />
@@ -19,7 +28,7 @@ export default function CheckoutPage() {
             </div>
           </div>
         </section>
-        <CheckoutClient />
+        <CheckoutClient paymentSecret={paymentSecret} />
       </main>
       <Footer />
     </div>

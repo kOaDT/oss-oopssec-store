@@ -1,5 +1,5 @@
 import { loginOrFail, authHeaders, TEST_USERS, BASE_URL } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 const INTERNAL_STATUS_URL = `${BASE_URL}/monitoring/internal-status`;
 const BYPASS_HEADER = "middleware:middleware:middleware:middleware:middleware";
@@ -57,7 +57,7 @@ describe("Middleware Authorization Bypass (CVE-2025-29927)", () => {
 
     expect(response.status).toBe(200);
     const html = await response.text();
-    expect(html).toContain(FLAGS.MIDDLEWARE_AUTHORIZATION_BYPASS);
+    expect(html).toContain(getFlag("middleware-authorization-bypass"));
   });
 
   it("does not bypass with a single middleware value", async () => {

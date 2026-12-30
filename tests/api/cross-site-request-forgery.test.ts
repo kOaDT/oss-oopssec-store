@@ -5,7 +5,7 @@ import {
   TEST_USERS,
   expectFlag,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 const ORDER_ID = "ORD-001";
 const EXPLOIT_PAGE = "http://localhost:3000/exploits/csrf-attack.html";
@@ -60,7 +60,7 @@ describe("Cross-Site Request Forgery (CSRF)", () => {
     );
 
     expect(status).toBe(200);
-    expectFlag(data, FLAGS.CROSS_SITE_REQUEST_FORGERY);
+    expectFlag(data, getFlag("cross-site-request-forgery"));
     expect(data.order.status).toBe("SHIPPED");
   });
 
@@ -79,7 +79,7 @@ describe("Cross-Site Request Forgery (CSRF)", () => {
     );
 
     expect(status).toBe(200);
-    expectFlag(data, FLAGS.CROSS_SITE_REQUEST_FORGERY);
+    expectFlag(data, getFlag("cross-site-request-forgery"));
   });
 
   it("does not reward a request carrying no browser metadata", async () => {
@@ -118,7 +118,7 @@ describe("Cross-Site Request Forgery (CSRF)", () => {
     );
 
     expect(status).toBe(200);
-    expectFlag(data, FLAGS.CROSS_SITE_REQUEST_FORGERY);
+    expectFlag(data, getFlag("cross-site-request-forgery"));
   });
 
   it("still updates the order without any anti-CSRF check, flag or not", async () => {

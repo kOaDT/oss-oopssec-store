@@ -293,7 +293,7 @@ curl -s -H "Authorization: Bearer $FORGED" \
 There it is: another supplier's contract terms, landed costs and margins — and the flag. Of all the partners on the directory, the one that got read was Lettuce Encrypt.
 
 ```
-OSS{jwt_4lg_c0nfus10n}
+OSS{jwt_4lg_c0nfus10n_••••••••••••}
 ```
 
 The other two directory entries work the same way. Swap `sub` and you have read the whole supplier base.

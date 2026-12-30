@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
+import { getFlag } from "@/lib/flags";
 
 export async function GET(
   request: Request,
@@ -16,7 +17,6 @@ export async function GET(
       where: { slug },
       select: {
         id: true,
-        flag: true,
         slug: true,
         cve: true,
         cwe: true,
@@ -33,9 +33,12 @@ export async function GET(
       return NextResponse.json({ error: "Flag not found" }, { status: 404 });
     }
 
-    const { foundFlag, flag, ...rest } = record;
+    const { foundFlag, ...rest } = record;
 
-    return NextResponse.json({ ...rest, flag: foundFlag ? flag : null });
+    return NextResponse.json({
+      ...rest,
+      flag: foundFlag ? getFlag(rest.slug) : null,
+    });
   } catch (error) {
     logger.error(
       { err: error, route: "/api/flags/[slug]" },

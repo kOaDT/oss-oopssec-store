@@ -6,7 +6,7 @@ import {
   canaryFrom,
   expectFlag,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 interface ReviewsResponse {
   reviews: Record<string, unknown>[];
@@ -65,7 +65,7 @@ describe("Second-Order SQL Injection", () => {
     const { status, data } = await audit(CANARY_PAYLOAD);
 
     expect(status).toBe(200);
-    expectFlag(data, FLAGS.SECOND_ORDER_SQL_INJECTION);
+    expectFlag(data, getFlag("second-order-sql-injection"));
     expect(JSON.stringify(data.reviews)).toContain("CANARY-");
   });
 

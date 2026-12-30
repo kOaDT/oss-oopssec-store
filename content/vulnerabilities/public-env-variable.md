@@ -2,39 +2,43 @@
 
 ## Overview
 
-In Next.js, any environment variable whose name starts with `NEXT_PUBLIC_` is inlined into the client JavaScript bundle at build time. The value is no longer "in the environment" by the time a browser fetches the page — it is plain text inside a static asset that anyone can download. Treating these variables as a place to keep secrets is a category error.
+In Next.js, the `NEXT_PUBLIC_` prefix decides which environment variables are inlined into the client bundle. Leaving it off keeps a variable out of the bundle, not out of the browser. A Server Component can read any variable, and whatever it passes as a prop to a Client Component is serialized into the React Server Components payload that ships inside the page HTML.
 
-In this challenge, the checkout client reads `NEXT_PUBLIC_PAYMENT_SECRET` and sends it as the `X-Payment-Auth` header on every order request. The "secret" travels both inside the bundle and on every outbound checkout request.
+In this challenge, the checkout page reads `PAYMENT_SECRET`, a server-only variable, and hands it to the checkout client, which sends it as the `X-Payment-Auth` header on every order request. The "secret" travels both inside the page and on every outbound checkout request.
 
 ## Why This Is Dangerous
 
-- **Compile-time inlining is non-reversible** — the value is part of the deployed bundle; rotating it requires a rebuild and redeploy.
-- **Visible in two places** — both the static chunks served from `/_next/static/chunks/` and the network tab of any user's browser.
-- **Minification removes the variable name** — the string survives even when the binding does, so grep-by-name searches miss it; attackers grep for the value shape.
-- **Misleading naming** — `process.env.*` _looks_ like a runtime environment lookup; in client code it is a build-time string substitution.
+- **The prefix is not the only way out** — a variable without `NEXT_PUBLIC_` is safe only as long as no Server Component passes it to client code.
+- **Visible in two places** — the RSC payload inlined in the page HTML, and the network tab of any user's browser.
+- **Served to every visitor** — the server renders the page, prop included, before the client-side redirect to the login page runs.
+- **Nothing looks wrong** — reading `process.env` in a Server Component is legitimate; the leak is one prop further down, in a component that may live in another file.
 
 ## Vulnerable Code
 
-```typescript
-const paymentSecret = process.env.NEXT_PUBLIC_PAYMENT_SECRET ?? "";
+```tsx
+// app/checkout/page.tsx (Server Component)
+export default function CheckoutPage() {
+  const paymentSecret = process.env.PAYMENT_SECRET;
+  return <CheckoutClient paymentSecret={paymentSecret} />;
+}
+```
 
-await fetch("/api/orders", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "X-Payment-Auth": paymentSecret,
-  },
-  body: JSON.stringify(payload),
+```tsx
+// app/checkout/CheckoutClient.tsx
+"use client";
+
+await api.post("/api/orders", payload, {
+  headers: { "X-Payment-Auth": paymentSecret },
 });
 ```
 
-At build time, SWC replaces `process.env.NEXT_PUBLIC_PAYMENT_SECRET` with the literal string. The compiled chunk that ships to browsers contains the value directly, with the surrounding identifier minified to a one-letter local. The browser then attaches the value to every checkout request, where any user can copy it from DevTools.
+To hydrate a Client Component, React serializes its props into the RSC payload. The value is in the HTML of the page before any script runs, and the client then attaches it to every checkout request, where any user can copy it from DevTools.
 
 ## Secure Implementation
 
-Anything secret stays server-side; only non-sensitive configuration crosses to the client.
+Anything secret stays server-side; only what the client needs to render crosses the boundary.
 
-**Use a server-only environment variable.** Drop the `NEXT_PUBLIC_` prefix so the value is never exposed to the browser, and use it inside a server-only path (a Route Handler, a Server Component, a server action). For the checkout flow specifically, the payment authentication header should be added inside the route handler that proxies the call to the payment processor — not in the React component that runs in the browser:
+**Use the secret where it is needed, on the server.** The payment authentication header belongs in the route handler that calls the payment processor, not in the React component that runs in the browser:
 
 ```typescript
 // app/api/orders/route.ts (server-only)
@@ -42,13 +46,18 @@ const paymentSecret = process.env.PAYMENT_SECRET;
 // add the header here, where the value never leaves the server
 ```
 
-**Treat any `NEXT_PUBLIC_*` value as published.** Use it for things that are inherently public: feature flags, public API URLs, analytics IDs. Anything secret — payment tokens, signing keys, third-party API credentials — never gets that prefix.
+**Review every prop a Server Component passes to a Client Component.** Each one is sent to the browser. Pass the fields the component displays, never a whole configuration or user object.
 
-**Audit and rotate after the fact.** If a secret has appeared in a `NEXT_PUBLIC_*` variable, assume it is leaked: rotate it at the source (payment provider, auth provider) and rebuild. Removing the variable from the next deployment does not revoke the value already in clients' caches.
+**Taint the values that must never reach the client.** With `experimental.taint` enabled in `next.config`, `experimental_taintUniqueValue` makes React throw when a tainted value is passed to a Client Component. It is a safety net on top of the review, not a replacement for it.
+
+**Keep secret-reading modules server-only.** `import "server-only"` makes the build fail when client code imports the module. It does not catch a value that a Server Component passes down as a prop.
+
+**Rotate after the fact.** If a secret has reached the browser, assume it is leaked: rotate it at the source (payment provider, auth provider). Removing the prop from the next deployment does not revoke the value already copied.
 
 ## References
 
-- [Next.js — Environment Variables (`NEXT_PUBLIC_`)](https://nextjs.org/docs/app/building-your-application/configuring/environment-variables#bundling-environment-variables-for-the-browser)
+- [Next.js — Data Security: passing data from server to client](https://nextjs.org/docs/app/guides/data-security)
+- [React — `experimental_taintUniqueValue`](https://react.dev/reference/react/experimental_taintUniqueValue)
+- [Next.js — Environment Variables (`NEXT_PUBLIC_`)](https://nextjs.org/docs/app/guides/environment-variables#bundling-environment-variables-for-the-browser)
 - [CWE-200: Exposure of Sensitive Information to an Unauthorized Actor](https://cwe.mitre.org/data/definitions/200.html)
-- [CWE-540: Inclusion of Sensitive Information in Source Code](https://cwe.mitre.org/data/definitions/540.html)
 - [OWASP Top 10 — A02:2025 Security Misconfiguration](https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/)

@@ -4,15 +4,17 @@ import type { FlagCategory, FlagDifficulty } from "../lib/types";
  * Single source of truth for the CTF curriculum.
  *
  * `tests/unit/challenge-parity.test.ts` cross-checks every entry here against
- * `content/vulnerabilities/`, `tests/helpers/flags.ts`, `docs/src/data/roadmap.ts`,
- * `docs/src/data/blog/` and the challenge counts in README.md / EDUCATORS.md.
+ * `content/vulnerabilities/`, `docs/src/data/roadmap.ts`, `docs/src/data/blog/`
+ * and the challenge counts in README.md / EDUCATORS.md.
  * Run `npm run test:unit` after editing this file: it tells you exactly which
  * of those places you still have to update.
  *
  * Adding a challenge (see CONTRIBUTING.md for the full checklist):
  *
  * 1. Append an entry to `flags` below.
- *    - `flag` follows the `OSS{...}` format and must be unique.
+ *    - `tag` names the challenge inside its flag, `OSS{<tag>_<suffix>}`:
+ *      lowercase letters, digits and underscores, unique. `getFlag` derives
+ *      the suffix per install, so no flag value lives in the code.
  *    - `slug` is the URL segment of `/vulnerabilities/<slug>`, kebab-case.
  *    - `markdownFile` names a file in `content/vulnerabilities/`.
  *    - `walkthroughSlug` is the id of a post in `docs/src/data/blog/` (its
@@ -38,7 +40,7 @@ import type { FlagCategory, FlagDifficulty } from "../lib/types";
  * - HARD: multi-step exploitation or deep knowledge
  */
 export interface ChallengeFlag {
-  flag: string;
+  tag: string;
   slug: string;
   cve?: string;
   cwe?: string;
@@ -53,7 +55,7 @@ export interface ChallengeFlag {
 
 export const flags: ChallengeFlag[] = [
   {
-    flag: "OSS{r3act2sh3ll}",
+    tag: "r3act2sh3ll",
     slug: "react2shell",
     cve: "CVE-2025-55182",
     cwe: "CWE-502",
@@ -64,7 +66,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "HARD",
   },
   {
-    flag: "OSS{public_3nvir0nment_v4ri4bl3}",
+    tag: "public_3nvir0nment_v4ri4bl3",
     slug: "public-env-variable",
     cwe: "CWE-200",
     owasp: "A02:2025",
@@ -74,7 +76,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "EASY",
   },
   {
-    flag: "OSS{w34k_jwt_s3cr3t_k3y}",
+    tag: "w34k_jwt_s3cr3t_k3y",
     slug: "weak-jwt-secret",
     cwe: "CWE-347",
     owasp: "A04:2025",
@@ -84,7 +86,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{cl13nt_s1d3_pr1c3_m4n1pul4t10n}",
+    tag: "cl13nt_s1d3_pr1c3_m4n1pul4t10n",
     slug: "client-side-price-manipulation",
     cwe: "CWE-602",
     owasp: "A06:2025",
@@ -94,7 +96,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{w34k_md5_h4sh1ng}",
+    tag: "w34k_md5_h4sh1ng",
     slug: "weak-md5-hashing",
     cwe: "CWE-328",
     owasp: "A04:2025",
@@ -104,7 +106,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{1ns3cur3_d1r3ct_0bj3ct_r3f3r3nc3}",
+    tag: "1ns3cur3_d1r3ct_0bj3ct_r3f3r3nc3",
     slug: "insecure-direct-object-reference",
     cwe: "CWE-639",
     owasp: "A01:2025",
@@ -114,7 +116,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "EASY",
   },
   {
-    flag: "OSS{cr0ss_s1t3_scr1pt1ng_xss}",
+    tag: "cr0ss_s1t3_scr1pt1ng_xss",
     slug: "cross-site-scripting-xss",
     cwe: "CWE-79",
     owasp: "A05:2025",
@@ -124,7 +126,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "EASY",
   },
   {
-    flag: "OSS{cr0ss_s1t3_r3qu3st_f0rg3ry}",
+    tag: "cr0ss_s1t3_r3qu3st_f0rg3ry",
     slug: "cross-site-request-forgery",
     cwe: "CWE-352",
     owasp: "A01:2025",
@@ -134,7 +136,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{m4ss_4ss1gnm3nt_vuln3r4b1l1ty}",
+    tag: "m4ss_4ss1gnm3nt_vuln3r4b1l1ty",
     slug: "mass-assignment",
     cwe: "CWE-915",
     owasp: "A08:2025",
@@ -144,7 +146,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{p4th_tr4v3rs4l_4tt4ck}",
+    tag: "p4th_tr4v3rs4l_4tt4ck",
     slug: "path-traversal",
     cwe: "CWE-22",
     owasp: "A01:2025",
@@ -154,7 +156,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{s3rv3r_s1d3_r3qu3st_f0rg3ry}",
+    tag: "s3rv3r_s1d3_r3qu3st_f0rg3ry",
     slug: "server-side-request-forgery",
     cwe: "CWE-918",
     owasp: "A10:2021",
@@ -164,7 +166,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{sql_1nj3ct10n_vuln3r4b1l1ty}",
+    tag: "sql_1nj3ct10n_vuln3r4b1l1ty",
     slug: "sql-injection",
     cwe: "CWE-89",
     owasp: "A05:2025",
@@ -174,7 +176,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{1nf0_d1scl0sur3_4p1_3rr0r}",
+    tag: "1nf0_d1scl0sur3_4p1_3rr0r",
     slug: "information-disclosure-api-error",
     cwe: "CWE-209",
     owasp: "A02:2025",
@@ -184,7 +186,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "EASY",
   },
   {
-    flag: "OSS{m4l1c10us_f1l3_upl04d_xss}",
+    tag: "m4l1c10us_f1l3_upl04d_xss",
     slug: "malicious-file-upload",
     cwe: "CWE-434",
     owasp: "A06:2025",
@@ -194,7 +196,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "HARD",
   },
   {
-    flag: "OSS{pr0duct_s34rch_sql_1nj3ct10n}",
+    tag: "pr0duct_s34rch_sql_1nj3ct10n",
     slug: "product-search-sql-injection",
     cwe: "CWE-89",
     owasp: "A05:2025",
@@ -204,7 +206,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{s3ss10n_f1x4t10n_4tt4ck}",
+    tag: "s3ss10n_f1x4t10n_4tt4ck",
     slug: "session-fixation-weak-session-management",
     cwe: "CWE-384",
     owasp: "A07:2025",
@@ -214,7 +216,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{brut3_f0rc3_n0_r4t3_l1m1t}",
+    tag: "brut3_f0rc3_n0_r4t3_l1m1t",
     slug: "brute-force-no-rate-limiting",
     cwe: "CWE-307",
     owasp: "A07:2025",
@@ -224,7 +226,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{x_f0rw4rd3d_f0r_sql1}",
+    tag: "x_f0rw4rd3d_f0r_sql1",
     slug: "x-forwarded-for-sql-injection",
     cwe: "CWE-89",
     owasp: "A05:2025",
@@ -234,7 +236,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "HARD",
   },
   {
-    flag: "OSS{pr0mpt_1nj3ct10n_41_4ss1st4nt}",
+    tag: "pr0mpt_1nj3ct10n_41_4ss1st4nt",
     slug: "prompt-injection-ai-assistant",
     cwe: "CWE-77",
     owasp: "A05:2025",
@@ -244,7 +246,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{brok3n_0bj3ct_l3v3l_4uth0r1z4t10n}",
+    tag: "brok3n_0bj3ct_l3v3l_4uth0r1z4t10n",
     slug: "broken-object-level-authorization",
     cwe: "CWE-639",
     owasp: "A01:2025",
@@ -254,7 +256,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{brok3n_funct10n_l3v3l_4uth0r1z4t10n}",
+    tag: "brok3n_funct10n_l3v3l_4uth0r1z4t10n",
     slug: "broken-function-level-authorization",
     cwe: "CWE-862",
     owasp: "A01:2025",
@@ -264,7 +266,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{s3c0nd_0rd3r_sql_1nj3ct10n}",
+    tag: "s3c0nd_0rd3r_sql_1nj3ct10n",
     slug: "second-order-sql-injection",
     cwe: "CWE-89",
     owasp: "A05:2025",
@@ -274,7 +276,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "HARD",
   },
   {
-    flag: "OSS{pl41nt3xt_p4ssw0rd_1n_l0gs}",
+    tag: "pl41nt3xt_p4ssw0rd_1n_l0gs",
     slug: "plaintext-password-in-logs",
     cwe: "CWE-532",
     owasp: "A09:2025",
@@ -284,7 +286,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{xml_3xt3rn4l_3nt1ty_1nj3ct10n}",
+    tag: "xml_3xt3rn4l_3nt1ty_1nj3ct10n",
     slug: "xxe-supplier-order-import",
     cwe: "CWE-611",
     owasp: "A02:2025",
@@ -294,7 +296,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "HARD",
   },
   {
-    flag: "OSS{1ns3cur3_p4ssw0rd_r3s3t}",
+    tag: "1ns3cur3_p4ssw0rd_r3s3t",
     slug: "insecure-password-reset",
     cwe: "CWE-640",
     owasp: "A07:2025",
@@ -304,7 +306,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{0p3n_r3d1r3ct_l0g1n_byp4ss}",
+    tag: "0p3n_r3d1r3ct_l0g1n_byp4ss",
     slug: "open-redirect",
     cwe: "CWE-601",
     owasp: "A01:2025",
@@ -314,7 +316,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "EASY",
   },
   {
-    flag: "OSS{s3lf_xss_pr0f1l3_1nj3ct10n}",
+    tag: "s3lf_xss_pr0f1l3_1nj3ct10n",
     slug: "self-xss-profile-injection",
     cwe: "CWE-79",
     owasp: "A05:2025",
@@ -324,7 +326,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "EASY",
   },
   {
-    flag: "OSS{csrf_pr0f1l3_t4k30v3r_ch41n}",
+    tag: "csrf_pr0f1l3_t4k30v3r_ch41n",
     slug: "csrf-profile-takeover-chain",
     cwe: "CWE-352",
     owasp: "A01:2025",
@@ -334,7 +336,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "HARD",
   },
   {
-    flag: "OSS{p4dd1ng_0r4cl3_f0rg3d_t0k3n}",
+    tag: "p4dd1ng_0r4cl3_f0rg3d_t0k3n",
     slug: "aes-cbc-padding-oracle",
     cwe: "CWE-327",
     owasp: "A04:2025",
@@ -344,7 +346,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "HARD",
   },
   {
-    flag: "OSS{mcp_p01s0n3d_t00l_r3sp0ns3}",
+    tag: "mcp_p01s0n3d_t00l_r3sp0ns3",
     slug: "mcp-malicious-server",
     cwe: "CWE-77",
     owasp: "A05:2025",
@@ -354,7 +356,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "HARD",
   },
   {
-    flag: "OSS{m1ddl3w4r3_byp4ss}",
+    tag: "m1ddl3w4r3_byp4ss",
     slug: "middleware-authorization-bypass",
     cve: "CVE-2025-29927",
     cwe: "CWE-285",
@@ -365,7 +367,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{r4c3_c0nd1t10n_c0up0n_4bus3}",
+    tag: "r4c3_c0nd1t10n_c0up0n_4bus3",
     slug: "race-condition-coupon-abuse",
     cwe: "CWE-362",
     owasp: "A06:2025",
@@ -375,7 +377,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "HARD",
   },
   {
-    flag: "OSS{1ns3cur3_r4nd0mn3ss_g1ft_c4rd}",
+    tag: "1ns3cur3_r4nd0mn3ss_g1ft_c4rd",
     slug: "insecure-randomness-gift-card",
     cwe: "CWE-338",
     owasp: "A04:2025",
@@ -385,7 +387,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{npm_typ0sqv4tt1ng_dr0p_4i_rul3s}",
+    tag: "npm_typ0sqv4tt1ng_dr0p_4i_rul3s",
     slug: "npm-supply-chain-typosquat",
     cwe: "CWE-829",
     owasp: "A03:2025",
@@ -395,7 +397,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "HARD",
   },
   {
-    flag: "OSS{rul3s_f1l3_b4ckd00r_3xpl01t3d}",
+    tag: "rul3s_f1l3_b4ckd00r_3xpl01t3d",
     slug: "ai-rules-file-backdoor",
     cwe: "CWE-798",
     owasp: "A07:2025",
@@ -405,7 +407,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{jwt_4lg_c0nfus10n}",
+    tag: "jwt_4lg_c0nfus10n",
     slug: "jwt-algorithm-confusion",
     cwe: "CWE-347",
     owasp: "A04:2025",
@@ -415,7 +417,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "HARD",
   },
   {
-    flag: "OSS{g1t_st4sh_n3v3r_f0rg3ts}",
+    tag: "g1t_st4sh_n3v3r_f0rg3ts",
     slug: "exposed-git-repository",
     cwe: "CWE-527",
     owasp: "A02:2025",
@@ -425,7 +427,7 @@ export const flags: ChallengeFlag[] = [
     difficulty: "MEDIUM",
   },
   {
-    flag: "OSS{mcp_c0nf1g_l34ks_hf_t0k3n}",
+    tag: "mcp_c0nf1g_l34ks_hf_t0k3n",
     slug: "exposed-mcp-config",
     cwe: "CWE-538",
     owasp: "A02:2025",
@@ -439,8 +441,8 @@ export const flags: ChallengeFlag[] = [
 export const flagHints: Record<string, string[]> = {
   "public-env-variable": [
     "Some secrets hide in plain sight, right in your browser's reach.",
-    "Next.js exposes environment variables to the client if they follow a specific naming convention. Check the page source for leaked config values.",
-    "Variables prefixed with NEXT_PUBLIC_ are bundled into client-side JavaScript. Search the page source or JS bundles for a base64-encoded string, decode it to reveal the flag.",
+    "A server-only environment variable stays private only while server code keeps it. Check what the checkout page hands to your browser.",
+    "Props a Server Component passes to a Client Component are serialized into the page. Search the checkout page source for a base64-encoded string, or watch the X-Payment-Auth header when you pay, and decode it to reveal the flag.",
   ],
   "weak-md5-hashing": [
     "Once you have access to user data, not all hashing algorithms are created equal.",
@@ -520,7 +522,7 @@ export const flagHints: Record<string, string[]> = {
   react2shell: [
     "Even your framework can betray you. Check the dependency tree.",
     "The project uses a React version affected by a critical CVE that allows remote code execution through the server-side rendering pipeline.",
-    "CVE-2025-55182 affects React 19.x's Flight protocol used in Server Components. The vulnerability exploits unsafe deserialization to achieve prototype pollution and then RCE. Look up the public PoC and send a crafted payload to the server's root endpoint.",
+    "CVE-2025-55182 affects React 19.x's Flight protocol used in Server Components. The vulnerability exploits unsafe deserialization to achieve prototype pollution and then RCE. Look up the public PoC and send a crafted payload to the server's root endpoint. The flag sits in an environment variable of the server process.",
   ],
   "x-forwarded-for-sql-injection": [
     "Logs eat whatever headers you feed them, and hand back what they swallowed.",

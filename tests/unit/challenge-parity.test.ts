@@ -11,7 +11,7 @@ import {
 } from "../../docs/src/data/comparison";
 import { CATEGORY_LABELS } from "../../lib/format";
 import { askAboutChallengeUrl } from "../../lib/discussions";
-import { FLAGS } from "../helpers/flags";
+import { matchFlag } from "../../lib/flags";
 
 /**
  * Adding a challenge means touching a dozen files across the app, the docs site
@@ -127,14 +127,20 @@ function findCountMismatches(
   return mismatches;
 }
 
+// Matches the static flag of earlier versions and any install's derived one.
+const FLAG_PREFIXES = flags.map((f) => `OSS{${f.tag}`);
+
 describe("prisma/flags.ts", () => {
-  it("uses the OSS{...} format with unique values and kebab-case slugs", () => {
-    for (const { flag, slug } of flags) {
-      expect(flag).toMatch(/^OSS\{[^{}]+\}$/);
+  it("gives every challenge a unique tag of lowercase letters, digits and underscores, and a kebab-case slug", () => {
+    for (const { tag, slug } of flags) {
+      expect([slug, tag]).toEqual([
+        slug,
+        expect.stringMatching(/^[a-z0-9_]+$/),
+      ]);
       expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
     }
 
-    expect(new Set(flags.map((f) => f.flag)).size).toBe(flags.length);
+    expect(new Set(flags.map((f) => f.tag)).size).toBe(flags.length);
     expect(new Set(flags.map((f) => f.slug)).size).toBe(flags.length);
   });
 
@@ -196,12 +202,43 @@ describe("content/vulnerabilities", () => {
   });
 
   it("never spoils a flag value (those belong in the walkthrough)", () => {
-    const values = flags.map((f) => f.flag);
-
     for (const file of files) {
       const content = read("content", "vulnerabilities", file);
-      const leaked = values.filter((value) => content.includes(value));
+      const leaked = FLAG_PREFIXES.filter((prefix) => content.includes(prefix));
       expect([file, leaked]).toEqual([file, []]);
+    }
+  });
+});
+
+describe("docs/src/data/blog", () => {
+  const originalKey = process.env.CTF_KEY;
+
+  // A flag with a real suffix needs a key to be told apart: a fixed one keeps
+  // the suite from creating a key file next to the database.
+  beforeAll(() => {
+    process.env.CTF_KEY = "000102030405060708090a0b0c0d0e0f";
+  });
+
+  afterAll(() => {
+    if (originalKey !== undefined) process.env.CTF_KEY = originalKey;
+    else delete process.env.CTF_KEY;
+  });
+
+  it("shows every flag masked, as the flag checker recognises a copied one", () => {
+    const posts = readdirSync(join(ROOT, "docs", "src", "data", "blog")).filter(
+      (file) => file.endsWith(".md")
+    );
+
+    for (const file of posts) {
+      const content = read("docs", "src", "data", "blog", file);
+      // Commands and payloads that merely mention the prefix are not flags.
+      for (const [shown] of content.matchAll(/OSS\{[a-z0-9_][^}\s]*\}/g)) {
+        expect([file, shown, matchFlag(shown)]).toEqual([
+          file,
+          shown,
+          { reason: "masked" },
+        ]);
+      }
     }
   });
 });
@@ -218,11 +255,9 @@ describe("hints", () => {
   });
 
   it("never spoils a flag value (level 3 is near-solution, not the answer)", () => {
-    const values = flags.map((f) => f.flag);
-
     for (const [slug, hints] of Object.entries(flagHints)) {
       hints.forEach((hint, index) => {
-        const leaked = values.filter((value) => hint.includes(value));
+        const leaked = FLAG_PREFIXES.filter((prefix) => hint.includes(prefix));
         expect([slug, index + 1, leaked]).toEqual([slug, index + 1, []]);
       });
     }
@@ -234,24 +269,6 @@ describe("hints", () => {
       (slug) => !slugs.includes(slug)
     );
     expect(unknown).toEqual([]);
-  });
-});
-
-describe("tests/helpers/flags.ts", () => {
-  it("mirrors every flag value so exploitation tests can assert on it", () => {
-    const known = Object.values(FLAGS) as string[];
-    const missing = flags
-      .filter((f) => !known.includes(f.flag))
-      .map((f) => f.slug);
-    expect(missing).toEqual([]);
-  });
-
-  it("declares no flag value that the seed no longer contains", () => {
-    const values = flags.map((f) => f.flag);
-    const stale = Object.entries(FLAGS)
-      .filter(([, value]) => !values.includes(value))
-      .map(([name]) => name);
-    expect(stale).toEqual([]);
   });
 });
 

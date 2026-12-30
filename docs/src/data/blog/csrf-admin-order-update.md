@@ -100,7 +100,7 @@ Open the browser console: the forged request came back with the flag.
 {
   "success": true,
   "order": { "id": "ORD-003", "status": "DELIVERED" },
-  "flag": "OSS{cr0ss_s1t3_r3qu3st_f0rg3ry}",
+  "flag": "OSS{cr0ss_s1t3_r3qu3st_f0rg3ry_••••••••••••}",
   "message": "An authenticated admin action, triggered by a page the admin never meant to trust. Well done!"
 }
 ```

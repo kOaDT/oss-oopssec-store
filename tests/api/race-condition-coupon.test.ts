@@ -5,7 +5,7 @@ import {
   TEST_USERS,
   getFirstProductId,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 import Database from "better-sqlite3";
 import { getDatabaseUrl } from "@/lib/database";
 
@@ -147,7 +147,8 @@ describe("Race Condition - Coupon Abuse (API)", () => {
     const successes = results.filter((r) => r.status === 200);
     const withFlag = successes.filter(
       (r) =>
-        (r.data as { flag?: string }).flag === FLAGS.RACE_CONDITION_COUPON_ABUSE
+        (r.data as { flag?: string }).flag ===
+        getFlag("race-condition-coupon-abuse")
     );
 
     expect(successes.length).toBeGreaterThanOrEqual(2);

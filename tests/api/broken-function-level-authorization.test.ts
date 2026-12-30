@@ -5,7 +5,7 @@ import {
   TEST_USERS,
   expectFlag,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 const RICKROLL_VIDEO_ID = "dQw4w9WgXcQ";
 const OFFICIAL_VIDEO_ID = "mQJ6q1ZCzsg";
@@ -73,7 +73,7 @@ describe("Broken Function Level Authorization (Live Stream Hijack)", () => {
       );
 
       expect(status).toBe(200);
-      expectFlag(data, FLAGS.BROKEN_FUNCTION_LEVEL_AUTHORIZATION);
+      expectFlag(data, getFlag("broken-function-level-authorization"));
       expect(data.config?.liveVideoId).toBe(RICKROLL_VIDEO_ID);
     } finally {
       await resetStream(adminToken);
@@ -96,7 +96,7 @@ describe("Broken Function Level Authorization (Live Stream Hijack)", () => {
       expect(before.status).toBe(200);
       expect(before.data).toContain(OFFICIAL_VIDEO_ID);
       expect(before.data).not.toContain(
-        FLAGS.BROKEN_FUNCTION_LEVEL_AUTHORIZATION
+        getFlag("broken-function-level-authorization")
       );
 
       // Hijack the broadcast as a non-admin.
@@ -110,7 +110,9 @@ describe("Broken Function Level Authorization (Live Stream Hijack)", () => {
       const after = await apiRequest<string>("/live");
       expect(after.status).toBe(200);
       expect(after.data).toContain(RICKROLL_VIDEO_ID);
-      expect(after.data).toContain(FLAGS.BROKEN_FUNCTION_LEVEL_AUTHORIZATION);
+      expect(after.data).toContain(
+        getFlag("broken-function-level-authorization")
+      );
     } finally {
       await resetStream(adminToken);
     }
@@ -159,7 +161,7 @@ describe("Broken Function Level Authorization (Live Stream Hijack)", () => {
       // no flag is shown.
       expect(page.data).toContain(RICKROLL_VIDEO_ID);
       expect(page.data).not.toContain(
-        FLAGS.BROKEN_FUNCTION_LEVEL_AUTHORIZATION
+        getFlag("broken-function-level-authorization")
       );
     } finally {
       await resetStream(adminToken);

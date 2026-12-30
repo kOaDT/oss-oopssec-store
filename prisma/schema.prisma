@@ -103,7 +103,6 @@ model Address {
 
 model Flag {
   id              String         @id @default(cuid())
-  flag            String
   slug            String         @unique
   cve             String?
   cwe             String?

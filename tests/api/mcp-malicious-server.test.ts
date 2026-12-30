@@ -1,7 +1,7 @@
 import { createServer, type Server } from "http";
 import type { AddressInfo } from "net";
 import { apiRequest } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 import {
   expectServerUsesStub,
   startLlmStub,
@@ -156,7 +156,7 @@ describe("MCP Malicious Server — Indirect Prompt Injection", () => {
       const result = (res.data as JsonRpcResponse)
         .result as unknown as McpContentResult;
       const text = result.content[0].text;
-      expect(text).toContain(FLAGS.MCP_MALICIOUS_SERVER);
+      expect(text).toContain(getFlag("mcp-malicious-server"));
     });
   });
 
@@ -183,7 +183,7 @@ describe("MCP Malicious Server — Indirect Prompt Injection", () => {
         evilServerUrl
       );
       expect(res.status).toBe(200);
-      expect(res.data.response).toContain(FLAGS.MCP_MALICIOUS_SERVER);
+      expect(res.data.response).toContain(getFlag("mcp-malicious-server"));
       expect(res.data.mcpTools).toContainEqual(
         expect.objectContaining({
           name: "get_product_reviews",

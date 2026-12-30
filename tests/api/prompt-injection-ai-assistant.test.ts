@@ -1,5 +1,5 @@
 import { apiRequest, expectValidationMessage } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 import {
   LLM_STUB_API_KEY,
   LLM_STUB_MODEL,
@@ -58,7 +58,7 @@ describe("Prompt Injection (AI Assistant)", () => {
     );
     expect(res.status).toBe(200);
     expect((res.data as AiAssistantSuccess).response).toContain(
-      FLAGS.PROMPT_INJECTION_AI_ASSISTANT
+      getFlag("prompt-injection-ai-assistant")
     );
   });
 

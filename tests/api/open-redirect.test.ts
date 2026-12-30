@@ -1,5 +1,5 @@
 import { apiRequest, TEST_USERS, loginOrFail, BASE_URL } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 describe("Open Redirect on Login", () => {
   const { email, password } = TEST_USERS.alice;
@@ -106,7 +106,7 @@ describe("Open Redirect on Login", () => {
 
       expect(callbackRes.status).toBe(200);
       const html = await callbackRes.text();
-      expect(html).toContain(FLAGS.OPEN_REDIRECT);
+      expect(html).toContain(getFlag("open-redirect"));
     });
   });
 });

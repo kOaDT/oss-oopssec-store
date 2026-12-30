@@ -358,7 +358,7 @@ The forged token decrypts to `report:internal`, and the share endpoint serves it
   "type": "report",
   "title": "Internal Security Audit Report",
   "content": "Quarterly security assessment completed. All systems operational. No critical findings.",
-  "flag": "OSS{p4dd1ng_0r4cl3_f0rg3d_t0k3n}"
+  "flag": "OSS{p4dd1ng_0r4cl3_f0rg3d_t0k3n_••••••••••••}"
 }
 ```
 

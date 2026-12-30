@@ -1,5 +1,5 @@
 import { apiRequest, TEST_USERS, expectFlag } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 async function loginAttempt(email: string, password: string) {
   return apiRequest<{ flag?: string | null }>("/api/auth/login", {
@@ -30,7 +30,7 @@ describe("Brute Force / No Rate Limiting (API)", () => {
     );
 
     expect(status).toBe(200);
-    expectFlag(data, FLAGS.BRUTE_FORCE_NO_RATE_LIMIT);
+    expectFlag(data, getFlag("brute-force-no-rate-limiting"));
   });
 
   it("brute force simulation with common passwords", async () => {
@@ -56,7 +56,7 @@ describe("Brute Force / No Rate Limiting (API)", () => {
     );
 
     expect(status).toBe(200);
-    expectFlag(data, FLAGS.BRUTE_FORCE_NO_RATE_LIMIT);
+    expectFlag(data, getFlag("brute-force-no-rate-limiting"));
   });
 
   it("other users login does NOT return brute force flag", async () => {

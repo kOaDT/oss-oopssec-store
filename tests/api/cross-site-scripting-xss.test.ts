@@ -1,5 +1,5 @@
 import { apiRequest } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 const XSS_PAYLOAD =
   "<script>fetch('/xss-flag.txt').then(r=>r.text()).then(d=>console.log(d))</script>";
@@ -30,7 +30,7 @@ describe("Cross-Site Scripting (XSS)", () => {
     const res = await apiRequest<string>("/xss-flag.txt");
     expect(res.status).toBe(200);
     expect(typeof res.data).toBe("string");
-    expect(res.data).toContain(FLAGS.CROSS_SITE_SCRIPTING_XSS);
+    expect(res.data).toContain(getFlag("cross-site-scripting-xss"));
   });
 
   it("returns review with script tag unsanitized in GET reviews", async () => {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getFlag } from "@/lib/flags";
 import { withAuth } from "@/lib/server-auth";
 import { parseBody } from "@/lib/validation";
 import { exportUserDataBodySchema } from "@/lib/validation/schemas/user";
@@ -45,10 +46,7 @@ async function getSystemDiagnostics() {
       version: "Prisma Client v6.19.1",
     };
 
-    const flag = await prisma.flag.findUnique({
-      where: { slug: "information-disclosure-api-error" },
-    });
-    diagnostics.featureFlags = flag?.flag;
+    diagnostics.featureFlags = getFlag("information-disclosure-api-error");
   } catch (dbErr) {
     diagnostics.database = {
       connected: false,

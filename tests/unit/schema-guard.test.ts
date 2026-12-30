@@ -88,6 +88,14 @@ describe("assertDatabaseIsCurrent", () => {
     );
   });
 
+  it("refuses a database seeded with static flags, whose seeded content still holds them", async () => {
+    serves([...upToDate(), { table: "flags", column: "flag" }]);
+
+    await expect(assertDatabaseIsCurrent()).rejects.toThrow(
+      /out of date[\s\S]*flags\.flag[\s\S]*npm run db:upgrade/
+    );
+  });
+
   it("refuses a schema-complete database that was never seeded", async () => {
     serves(upToDate(), { seeded: false });
 

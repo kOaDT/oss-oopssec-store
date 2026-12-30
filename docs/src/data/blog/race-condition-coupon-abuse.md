@@ -86,7 +86,7 @@ After the increment, the endpoint compares the updated counter to `maxUses`:
 
 ```typescript
 if (updated.usedCount > coupon.maxUses) {
-  couponRaceFlag = "OSS{r4c3_c0nd1t10n_c0up0n_4bus3}";
+  couponRaceFlag = getFlag("race-condition-coupon-abuse");
 }
 ```
 
@@ -210,7 +210,7 @@ Multiple responses will look like:
   "id": "ORD-007",
   "total": 2.75,
   "status": "PENDING",
-  "flag": "OSS{r4c3_c0nd1t10n_c0up0n_4bus3}"
+  "flag": "OSS{r4c3_c0nd1t10n_c0up0n_4bus3_••••••••••••}"
 }
 ```
 
@@ -244,7 +244,7 @@ if (
   expectedTotal = calculatedTotal * (1 - coupon.discount);
 
   if (updated.usedCount > coupon.maxUses) {
-    couponRaceFlag = "OSS{r4c3_c0nd1t10n_c0up0n_4bus3}";
+    couponRaceFlag = getFlag("race-condition-coupon-abuse");
   }
 }
 ```

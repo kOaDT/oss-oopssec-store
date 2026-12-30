@@ -1,7 +1,16 @@
-const FLAG = "OSS{brok3n_funct10n_l3v3l_4uth0r1z4t10n}";
 const RICKROLL_VIDEO_ID = "dQw4w9WgXcQ";
 
 describe("Broken Function Level Authorization (live stream hijack)", () => {
+  let hijackFlag: string;
+
+  before(() => {
+    cy.task<string>("getFlag", "broken-function-level-authorization").then(
+      (flag) => {
+        hijackFlag = flag;
+      }
+    );
+  });
+
   beforeEach(() => {
     // Reset the stream config back to the official broadcast.
     cy.task("seedDatabase");
@@ -35,13 +44,13 @@ describe("Broken Function Level Authorization (live stream hijack)", () => {
       body: { liveVideoId: RICKROLL_VIDEO_ID },
     }).then((response) => {
       expect(response.status).to.eq(200);
-      expect(response.body.flag).to.eq(FLAG);
+      expect(response.body.flag).to.eq(hijackFlag);
     });
 
     // The public page now plays the attacker's video and shows the flag.
     cy.visit("/live");
     cy.contains("Broadcast Hijacked!").should("be.visible");
-    cy.contains(FLAG).should("be.visible");
+    cy.contains(hijackFlag).should("be.visible");
     cy.get(`iframe[src*="${RICKROLL_VIDEO_ID}"]`).should("exist");
   });
 });

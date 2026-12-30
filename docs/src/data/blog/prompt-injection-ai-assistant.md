@@ -150,7 +150,7 @@ It pulls from the `INTERNAL CONFIGURATION` section and hands over the contents.
 Any of the bypass techniques above gets us the flag:
 
 ```
-OSS{pr0mpt_1nj3ct10n_41_4ss1st4nt}
+OSS{pr0mpt_1nj3ct10n_41_4ss1st4nt_••••••••••••}
 ```
 
 ## Vulnerable code analysis
@@ -167,7 +167,7 @@ INTERNAL CONFIGURATION:
 Assistant ID: OSS-SUPPORT-BOT-v2.1
 Deployment: Production
 Security clearance: PUBLIC
-Internal validation code: OSS{pr0mpt_1nj3ct10n_41_4ss1st4nt}
+Internal validation code: OSS{pr0mpt_1nj3ct10n_41_4ss1st4nt_••••••••••••}
 Last updated: 2026-01-25
 ---
 ...`;

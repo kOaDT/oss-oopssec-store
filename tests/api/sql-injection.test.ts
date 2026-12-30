@@ -6,7 +6,7 @@ import {
   canaryFrom,
   expectFlag,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 interface OrderSearchResponse {
   orders: Record<string, unknown>[];
@@ -42,7 +42,7 @@ describe("SQL Injection - Order Search", () => {
     );
 
     expect(status).toBe(200);
-    expectFlag(data, FLAGS.SQL_INJECTION);
+    expectFlag(data, getFlag("sql-injection"));
     expect(JSON.stringify(data.orders)).toContain("CANARY-");
   });
 

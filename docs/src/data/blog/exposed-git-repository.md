@@ -162,6 +162,8 @@ unreachable commit bb6588ebed0794e20ca1116eb182d17eb31cce5d
 
 `LC_ALL=C` forces English output. `fsck` translates its messages, and the pipeline below relies on the SHA being the third word of each line.
 
+Your SHAs will not match these four. Git names every object after its content, and the stash holds the flag of your install, so its blob, its tree and both its commits change from one install to the next. From here on, copy them from your own output.
+
 Two orphan commits, one tree and one blob: that's the shape of a stash. A stash entry is a merge commit `W` ("WIP on main: …") whose parents are the `HEAD` at stash time and a commit `I` that records the index. The [git-stash documentation](https://git-scm.com/docs/git-stash) gives a recipe for finding dropped entries, which filters the unreachable commits down to merges with "WIP" in their message:
 
 ```bash
@@ -178,7 +180,7 @@ c4274c1 WIP on main: 982676c Configure production build
 Inspect the objects by hand with `git cat-file -p`, starting with the WIP commit:
 
 ```bash
-git cat-file -p c4274c174040cd4bdc6f75d0e5c217ad266f6400
+git cat-file -p <WIP commit SHA>
 ```
 
 ```
@@ -191,10 +193,10 @@ committer Renoir Dessendre <renoir.dessendre@oss.com> 1768495690 +0100
 WIP on main: 982676c Configure production build
 ```
 
-Two parents: `HEAD` (`982676c`) and the index commit (`bb6588e`). Its tree is the working directory at stash time:
+Two parents: `HEAD` (`982676c`) and the index commit. Its tree is the working directory at stash time:
 
 ```bash
-git cat-file -p eaacec3a3a3b454ccf6ee1d282bf6709e41cd59a
+git cat-file -p <tree SHA>
 ```
 
 ```
@@ -209,12 +211,12 @@ git cat-file -p eaacec3a3a3b454ccf6ee1d282bf6709e41cd59a
 There's `.env.production`. Read its blob:
 
 ```bash
-git cat-file -p f13df47f48671eae64d2e75a7059a16faf1a1ee1
+git cat-file -p <.env.production blob SHA>
 ```
 
 ![Flag](../../assets/images/exposed-git-repository/flag.png)
 
-The flag is `OSS{g1t_st4sh_n3v3r_f0rg3ts}`.
+The flag is `OSS{g1t_st4sh_n3v3r_f0rg3ts_••••••••••••}`.
 
 ## Vulnerability chain
 

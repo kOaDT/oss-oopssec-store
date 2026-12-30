@@ -1,5 +1,5 @@
 import { apiRequest } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 interface FileResponse {
   filename?: string;
@@ -21,7 +21,9 @@ describe("Path Traversal", () => {
 
       expect(status).toBe(200);
       expect(data).toHaveProperty("content");
-      expect((data as FileResponse).content).toContain(FLAGS.PATH_TRAVERSAL);
+      expect((data as FileResponse).content).toContain(
+        getFlag("path-traversal")
+      );
     });
   });
 

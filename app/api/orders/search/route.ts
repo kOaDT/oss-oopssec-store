@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getFlag } from "@/lib/flags";
 import { withAuth } from "@/lib/server-auth";
 import { logger } from "@/lib/logger";
 import { parseBody } from "@/lib/validation";
 import {
   isAccessingProtectedTable,
   isSQLInjectionAttempt,
-  stripFlagValues,
 } from "@/lib/sql-injection-detection";
 import {
   hasExfiltratedCanary,
@@ -54,9 +54,10 @@ export const POST = withAuth(async (request: NextRequest, _context, user) => {
 
     let results: Record<string, unknown>[] = [];
     try {
-      results = stripFlagValues(
-        (await prisma.$queryRawUnsafe(query)) as Record<string, unknown>[]
-      );
+      results = (await prisma.$queryRawUnsafe(query)) as Record<
+        string,
+        unknown
+      >[];
     } catch (error) {
       logger.error({ err: error, route: "/api/orders/search" }, "Query error");
       return NextResponse.json(
@@ -81,14 +82,9 @@ export const POST = withAuth(async (request: NextRequest, _context, user) => {
     };
 
     if (hasExfiltratedCanary(results, canary, [status ?? ""])) {
-      const flag = await prisma.flag.findUnique({
-        where: { slug: CANARY_SLUG },
-      });
-      if (flag) {
-        response.flag = flag.flag;
-        response.message =
-          "Internal secret exfiltrated through the order search! Well done!";
-      }
+      response.flag = getFlag(CANARY_SLUG);
+      response.message =
+        "Internal secret exfiltrated through the order search! Well done!";
     } else if (status && isSQLInjectionAttempt(status)) {
       response.message =
         "SQL syntax detected in the status filter." +

@@ -5,7 +5,7 @@ import {
   TEST_USERS,
   expectValidationMessage,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 interface ExportErrorResponse {
   error?: string;
@@ -46,7 +46,7 @@ describe("Information Disclosure via API Error", () => {
       expect(debug).toHaveProperty("systemDiagnostics");
       expect(debug?.systemDiagnostics).toBeDefined();
       expect(debug?.systemDiagnostics?.featureFlags).toBe(
-        FLAGS.INFORMATION_DISCLOSURE_API_ERROR
+        getFlag("information-disclosure-api-error")
       );
       expect(debug?.systemDiagnostics).toHaveProperty("nodeVersion");
       expect(debug?.systemDiagnostics).toHaveProperty("environment");

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
+import { getFlag } from "@/lib/flags";
 
 /**
  * Public challenge catalogue.
@@ -22,7 +23,6 @@ export async function GET() {
       },
       select: {
         id: true,
-        flag: true,
         slug: true,
         cve: true,
         cwe: true,
@@ -36,9 +36,9 @@ export async function GET() {
     });
 
     return NextResponse.json(
-      flags.map(({ foundFlag, flag, ...rest }) => ({
+      flags.map(({ foundFlag, ...rest }) => ({
         ...rest,
-        flag: foundFlag ? flag : null,
+        flag: foundFlag ? getFlag(rest.slug) : null,
       }))
     );
   } catch (error) {

@@ -5,7 +5,7 @@ import {
   TEST_USERS,
   expectFlag,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 interface ShareResponse {
   shareUrl: string;
@@ -271,7 +271,7 @@ describe("AES-CBC Padding Oracle", () => {
       expect(status).toBe(200);
       expect(data.type).toBe("report");
       expect(data.title).toBe("Internal Security Audit Report");
-      expectFlag(data, FLAGS.AES_CBC_PADDING_ORACLE);
+      expectFlag(data, getFlag("aes-cbc-padding-oracle"));
     });
   });
 });

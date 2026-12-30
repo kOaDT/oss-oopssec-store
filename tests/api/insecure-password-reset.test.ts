@@ -5,7 +5,7 @@ import {
   expectFlag,
   expectValidationMessage,
 } from "../helpers/api";
-import { FLAGS } from "../helpers/flags";
+import { getFlag } from "../../lib/flags";
 
 function hashMD5(text: string): string {
   return crypto.createHash("md5").update(text).digest("hex");
@@ -113,7 +113,7 @@ describe("Insecure Password Reset", () => {
 
       expect(resetStatus).toBe(200);
       expect(resetData.message).toContain("reset successfully");
-      expectFlag(resetData, FLAGS.INSECURE_PASSWORD_RESET);
+      expectFlag(resetData, getFlag("insecure-password-reset"));
     });
   });
 
@@ -141,7 +141,7 @@ describe("Insecure Password Reset", () => {
       });
 
       expect(status).toBe(200);
-      expectFlag(data, FLAGS.INSECURE_PASSWORD_RESET);
+      expectFlag(data, getFlag("insecure-password-reset"));
     });
   });
 
