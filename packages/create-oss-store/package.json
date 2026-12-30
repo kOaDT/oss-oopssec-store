@@ -1,6 +1,6 @@
 {
   "name": "create-oss-store",
-  "version": "2.26.1",
+  "version": "3.0.0",
   "type": "module",
   "description": "Create a new OSS – OopsSec Store instance, a deliberately vulnerable Next.js app for hands-on web security training",
   "author": "kOaDT",
