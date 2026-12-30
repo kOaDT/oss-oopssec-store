@@ -4,6 +4,7 @@ import IconGitHub from "@/assets/icons/IconGitHub.svg";
 import IconNpm from "@/assets/icons/IconNpm.svg";
 import IconDocker from "@/assets/icons/IconDocker.svg";
 import IconTryHackMe from "@/assets/icons/IconTryHackMe.svg";
+import IconBluesky from "@/assets/icons/IconBluesky.svg";
 import IconWhatsapp from "@/assets/icons/IconWhatsapp.svg";
 import IconFacebook from "@/assets/icons/IconFacebook.svg";
 import IconTelegram from "@/assets/icons/IconTelegram.svg";
@@ -41,6 +42,12 @@ export const SOCIALS: Social[] = [
     href: "https://tryhackme.com/jr/oopssecstorethesummeraudit",
     linkTitle: `${SITE.title} on TryHackMe`,
     icon: IconTryHackMe,
+  },
+  {
+    name: "Bluesky",
+    href: "https://bsky.app/profile/oopssec-store.bsky.social",
+    linkTitle: `${SITE.title} on Bluesky`,
+    icon: IconBluesky,
   },
   {
     name: "Mail",

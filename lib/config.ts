@@ -33,6 +33,7 @@ export const GITHUB_DISCUSSIONS = `${GITHUB_REPO}/discussions`;
 
 export const DEV_TO_URL = "https://dev.to/oopssec-store";
 export const MEDIUM_URL = "https://medium.com/@oopssec-store";
+export const BLUESKY_URL = "https://bsky.app/profile/oopssec-store.bsky.social";
 
 /**
  * TryHackMe walkthrough room built on top of this lab.
