@@ -8,6 +8,8 @@ on:
       # Hall of Fame badges are rendered into the docs site at build time, so a
       # merged entry has to trigger a deploy of its own to ever show up.
       - "hall-of-fame/**"
+      # The release ribbon announces the newest entry of the changelog.
+      - "CHANGELOG.md"
   schedule:
     - cron: "0 5 * * *"
   workflow_dispatch:

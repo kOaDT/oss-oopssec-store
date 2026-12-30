@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import path from "node:path";
+import { resolveRepoFile } from "./resolveRepoFile";
 
 export interface HallOfFameEntry {
   username: string;
@@ -20,26 +20,6 @@ const USERNAME_PATTERN = /^[A-Za-z\d](?:[A-Za-z\d]|-(?=[A-Za-z\d])){0,38}$/;
 const AVATAR_HOST = "avatars.githubusercontent.com";
 
 const PROFILE_ORIGIN = "https://github.com";
-
-/**
- * `hall-of-fame/data.json` lives at the repository root, outside this Astro
- * project. Importing across the package boundary would pull the file into
- * `astro check`'s program, so it is read from disk instead — anchored on
- * whichever ancestor of the cwd actually holds it, since the build runs from
- * `docs/` under the npm scripts and CI but from the root under a bare
- * `astro build`.
- */
-function resolveDataPath(): string {
-  let dir = process.cwd();
-  for (let depth = 0; depth < 4; depth += 1) {
-    const candidate = path.join(dir, "hall-of-fame", "data.json");
-    if (fs.existsSync(candidate)) return candidate;
-    dir = path.dirname(dir);
-  }
-  throw new Error(
-    `hall-of-fame/data.json: not found in any ancestor of ${process.cwd()}`
-  );
-}
 
 /**
  * Badge files are named after the username, so two entries differing only in
@@ -149,7 +129,9 @@ export function getHallOfFameEntries(): HallOfFameEntry[] {
   if (cached) return cached;
 
   cached = parseHallOfFame(
-    JSON.parse(fs.readFileSync(resolveDataPath(), "utf8"))
+    JSON.parse(
+      fs.readFileSync(resolveRepoFile("hall-of-fame", "data.json"), "utf8")
+    )
   );
   return cached;
 }

@@ -1,0 +1,162 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import IconX from "@/assets/icons/IconX.svg";
+
+interface RibbonAction {
+  href: string;
+  label: string;
+  icon?: string;
+}
+
+type Props = {
+  name: string;
+  label: string;
+  dismissLabel: string;
+  actions: RibbonAction[];
+} & HTMLAttributes<"aside">;
+
+const { name, label, dismissLabel, actions, ...attrs } = Astro.props;
+---
+
+<!-- Starts hidden: the inline script of each ribbon decides, in the visitor's browser, whether to show it -->
+<aside class="ribbon" data-ribbon={name} hidden aria-label={label} {...attrs}>
+  <div class="ribbon__inner max-w-app">
+    <p class="ribbon__text">
+      <span>
+        <slot />
+      </span>
+      <span class="ribbon__divider" aria-hidden="true"></span>
+      {actions.map(action => (
+        <a
+          class="ribbon__action"
+          href={action.href}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {action.icon && <span aria-hidden="true">{action.icon} </span>}
+          {action.label}{" "}
+          <span class="ribbon__arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+      ))}
+    </p>
+    <button
+      type="button"
+      class="ribbon__dismiss"
+      data-ribbon-dismiss
+      aria-label={dismissLabel}
+    >
+      <span aria-hidden="true">
+        <IconX />
+      </span>
+    </button>
+  </div>
+</aside>
+
+<style>
+  .ribbon {
+    background: #11151f;
+    color: #c9ced8;
+  }
+
+  .ribbon__inner {
+    position: relative;
+    margin-inline: auto;
+    padding: 0.5rem 2.25rem;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+  }
+
+  .ribbon.is-entering .ribbon__inner {
+    animation: ribbon-enter 400ms ease-out;
+  }
+
+  .ribbon__text {
+    margin: 0;
+    text-align: center;
+  }
+
+  .ribbon__divider {
+    display: none;
+  }
+
+  .ribbon__action {
+    font-weight: 700;
+    white-space: nowrap;
+    color: #fff;
+    text-decoration: none;
+    text-underline-offset: 4px;
+  }
+  .ribbon__action + .ribbon__action {
+    margin-inline-start: 0.75rem;
+  }
+  .ribbon__action:hover,
+  .ribbon__action:focus-visible {
+    text-decoration: underline;
+  }
+
+  .ribbon__arrow {
+    display: inline-block;
+    transition: transform 180ms ease;
+  }
+  .ribbon__action:hover .ribbon__arrow {
+    transform: translateX(2px);
+  }
+
+  .ribbon__dismiss {
+    position: absolute;
+    top: 50%;
+    right: 0.75rem;
+    display: inline-flex;
+    padding: 0.25rem;
+    border: none;
+    background: none;
+    color: #7b8394;
+    transform: translateY(-50%);
+    transition: color 180ms ease;
+  }
+  .ribbon__dismiss:hover,
+  .ribbon__dismiss:focus-visible {
+    color: #fff;
+  }
+  .ribbon__dismiss :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  @keyframes ribbon-enter {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .ribbon__inner {
+      font-size: 0.875rem;
+    }
+    .ribbon__text {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+    .ribbon__divider {
+      display: block;
+      width: 1px;
+      height: 0.875rem;
+      background: rgb(255 255 255 / 0.2);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ribbon.is-entering .ribbon__inner {
+      animation: none;
+    }
+    .ribbon__arrow,
+    .ribbon__dismiss {
+      transition: none;
+    }
+  }
+</style>

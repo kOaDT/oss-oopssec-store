@@ -7,6 +7,7 @@ import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
 import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
 import LinkButton from "./LinkButton.astro";
 import AnniversaryRibbon from "./AnniversaryRibbon.astro";
+import ReleaseRibbon from "./ReleaseRibbon.astro";
 import { SITE } from "@/config";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -38,6 +39,7 @@ const isActive = (path: string) => {
 </a>
 
 <AnniversaryRibbon />
+<ReleaseRibbon />
 
 <header class="app-layout flex flex-col items-center justify-between sm:flex-row">
   <div
