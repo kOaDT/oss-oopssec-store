@@ -240,3 +240,9 @@ git gc --prune=now
 ```
 
 Finally, ignore environment files by pattern (`.env*` with a `!.env.example` exception) and run a secret scanner such as gitleaks as a pre-commit hook.
+
+## In the wild
+
+In December 2026, at the 40th Chaos Communication Congress, Martha Root told the story of a site that sold hidden-camera videos of women. Its `/.git/config` answered 200, much like the `/.git/HEAD` you requested earlier. Behind it were 906 commits, going back to 2023. Thankfully, she used it as a way in and took over the site. She archived the 75,000 or so videos to help identify and notify the victims, gave evidence to law enforcement, and replaced every video on the site with footage of herself on a toilet, in her pink Power Ranger suit.
+
+Watch the talk: [Ooops they did it again](https://media.ccc.de/v/40c3-4034-ooops-they-did-it-again).
